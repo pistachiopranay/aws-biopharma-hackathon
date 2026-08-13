@@ -8,7 +8,7 @@ import { getTasks } from "./queries" with { type: "ref" };
 import { TasksPage } from "./TasksPage" with { type: "ref" };
 
 export const tasksSpec: Spec = [
-  route("TasksRoute", "/", page(TasksPage, { authRequired: true })),
+  route("TasksRoute", "/", page(TasksPage)),
   query(getTasks, { entities: ["Task", "Tag"] }),
   action(createTask, { entities: ["Task"] }),
   action(updateTaskStatus, { entities: ["Task"] }),
