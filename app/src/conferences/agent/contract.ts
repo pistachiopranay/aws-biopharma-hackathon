@@ -18,7 +18,7 @@ export type Provenance = "convoke" | "openfda" | "europepmc" | "esmo_export";
 export interface Citation {
   /** Human-readable label, e.g. "VECTIBIX label · Warnings & Precautions". */
   label: string;
-  /** SPL id, DOI, PMID, NCT id or Convoke document id. */
+  /** SPL id, DOI, PMID, NCT id or a server-issued live-query id. */
   sourceId: string;
   provenance: Provenance;
   /** False => assessable evidence, never citable to an HCP. */
@@ -61,13 +61,17 @@ export type AgentEvent =
   | { type: "refusal"; text: string };
 
 export interface AgentRequest {
+  // Wasp's operation payload constraint requires a string index signature.
+  [key: string]: any;
   conferenceId: string;
   question: string;
 }
 
 export interface AgentResponse {
+  // Wasp's operation payload constraint requires a string index signature.
+  [key: string]: any;
   events: AgentEvent[];
-  /** True once the Convoke OAuth flow has been completed on this server. */
+  /** True only when this turn completed a real authenticated Convoke tool call. */
   convokeConnected: boolean;
 }
 

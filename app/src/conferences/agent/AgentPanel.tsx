@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { twJoin } from "tailwind-merge";
+import { askObjectivesAgent } from "wasp/client/operations";
 import { Icon } from "../../shared/components/Icon";
 import type {
   AgentEvent,
@@ -7,7 +8,6 @@ import type {
   ProposedObjective,
   Provenance,
 } from "./contract";
-import { askObjectivesAgentStub } from "./stub";
 
 const SUGGESTIONS = [
   "Find common concerns with this drug class in the literature and suggest objectives we should test.",
@@ -45,18 +45,41 @@ export function AgentPanel({
     setBusy(true);
     setTurns((previous) => [...previous, { question, events: null }]);
 
-    const response = await askObjectivesAgentStub({
-      conferenceId: "",
-      question,
-    });
+    try {
+      const response = await askObjectivesAgent({
+        conferenceId: "esmo-2026",
+        question,
+      });
 
-    setConvokeConnected(response.convokeConnected);
-    setTurns((previous) =>
-      previous.map((turn, index) =>
-        index === previous.length - 1 ? { ...turn, events: response.events } : turn,
-      ),
-    );
-    setBusy(false);
+      setConvokeConnected(response.convokeConnected);
+      setTurns((previous) =>
+        previous.map((turn, index) =>
+          index === previous.length - 1
+            ? { ...turn, events: response.events }
+            : turn,
+        ),
+      );
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "The planning agent failed.";
+      setTurns((previous) =>
+        previous.map((turn, index) =>
+          index === previous.length - 1
+            ? {
+                ...turn,
+                events: [
+                  {
+                    type: "refusal",
+                    text: `Planning assistant unavailable: ${message}`,
+                  },
+                ],
+              }
+            : turn,
+        ),
+      );
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -97,10 +120,10 @@ export function AgentPanel({
         </div>
       </header>
 
-      <p className="border-hairline border-b bg-amber-50 px-4 py-2 text-xs text-amber-900">
-        Preview — the agent backend is not connected yet. Replies below are a
-        fixed UI fixture built only from sources we have verified. No Convoke
-        response has ever been seen, so none is shown.
+      <p className="border-hairline bg-brand-50 text-brand-900 border-b px-4 py-2 text-xs">
+        Live OpenAI agent. Convoke is used for program and catalyst context;
+        publication evidence stays separately sourced and is never presented as
+        approved field content.
       </p>
 
       <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4 py-4">
@@ -251,9 +274,7 @@ function ProposalCard({
   const [dismissed, setDismissed] = useState(false);
 
   if (dismissed) {
-    return (
-      <p className="text-xs text-neutral-500">Proposal dismissed.</p>
-    );
+    return <p className="text-xs text-neutral-500">Proposal dismissed.</p>;
   }
 
   return (
