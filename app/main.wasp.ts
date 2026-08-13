@@ -1,5 +1,7 @@
 import { app } from "@wasp.sh/spec";
 import { App } from "./src/App" with { type: "ref" };
+import { conferencesSpec } from "./src/conferences/conferences.wasp";
+import { devSeed } from "./src/dbSeeds" with { type: "ref" };
 import { tagsSpec } from "./src/tags/tags.wasp";
 import { tasksSpec } from "./src/tasks/task.wasp";
 
@@ -11,5 +13,6 @@ export default app({
   client: {
     rootComponent: App,
   },
-  spec: [tasksSpec, tagsSpec],
+  db: { seeds: [devSeed] },
+  spec: [conferencesSpec, tasksSpec, tagsSpec],
 });

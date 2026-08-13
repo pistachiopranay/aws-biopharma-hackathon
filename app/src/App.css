@@ -4,8 +4,23 @@
   --text-tiny: 0.625rem; /* Font size is 10px */
   --text-tiny--line-height: 1rem;
 
-  /* Created using https://www.tints.dev */
-  /* Defaults settings, #f5c842 locked at 500 */
+  /* Design language sampled from the Convoke UI (see docs/DESIGN_LANGUAGE.md). */
+  --color-ink-950: #131e16; /* top bar */
+  --color-ink-800: #364039; /* active tab pill */
+  --color-ink-600: #47504a;
+
+  --color-brand-900: #163a2b; /* primary button */
+  --color-brand-800: #26483a;
+  --color-brand-600: #2f6b47;
+  --color-brand-400: #97bba4;
+  --color-brand-200: #bfd5c6;
+  --color-brand-100: #dce8e0;
+
+  --color-surface: #fcfcfc;
+  --color-rail: #efefef; /* table header, empty progress segment */
+  --color-hairline: #e4e4e4;
+
+  /* The template's amber, kept for the Tasks tab's existing accents. */
   --color-primary-50: #fef9ef;
   --color-primary-100: #fef2df;
   --color-primary-200: #fde9c3;
@@ -20,7 +35,7 @@
 }
 
 body {
-  @apply has-[dialog:open]:overflow-hidden;
+  @apply bg-surface has-[dialog:open]:overflow-hidden;
 }
 
 @utility card {
@@ -29,4 +44,14 @@ body {
 
 @utility label {
   @apply text-sm font-medium text-neutral-700;
+}
+
+/* A flat, hairline-bordered pill — the atom the whole Convoke table is built from. */
+@utility pill {
+  @apply inline-flex items-center gap-1.5 rounded-full border border-neutral-300 bg-white px-2.5 py-1 text-xs whitespace-nowrap text-neutral-700;
+}
+
+/* Toolbar controls: icon + label + optional chevron, no fill until hover. */
+@utility toolbar-button {
+  @apply inline-flex items-center gap-2 rounded-md px-2.5 py-1.5 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-100;
 }

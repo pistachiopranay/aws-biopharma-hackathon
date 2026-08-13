@@ -10,6 +10,19 @@ generator client {
 // Use Prisma Schema file to define your entities: https://www.prisma.io/docs/concepts/components/prisma-schema.
 // Run `wasp db migrate-dev` in the CLI to create the database tables,
 // then run `wasp db studio` to open Prisma Studio and view your db models.
+model Conference {
+  id           String   @id @default(uuid())
+  name         String
+  organization String
+  location     String
+  dates        String
+  // One of the STAGES in src/conferences/stages.ts.
+  stage        String
+  objectives   Int      @default(0)
+  headcount    Int      @default(0)
+  createdAt    DateTime @default(now())
+}
+
 model Task {
   id          String   @id @default(uuid())
   description String
