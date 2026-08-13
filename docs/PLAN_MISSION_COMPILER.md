@@ -162,3 +162,72 @@ That is the CFO conversation, and no congress tool has the data model to have it
 4. **Objectives — real or invented?** Invented is fine and honest, but they must be
    measurable within a 5-day congress. "Improve KOL confidence" is not. "Engage 12 target
    derm KOLs with an approved block on rash management" is.
+
+---
+
+## 9. Review of Fizz's PressureTest plan — the sharpest objection
+
+Ref: `PLANS/AWS_BIOPHARMA_HACKATHON_SOLID_PLAN_2026_08_13.md`. The plan is sound. One
+thing is wrong, and it is the hero interaction.
+
+### The 4→3 headcount lever is not a decision a real user makes
+
+Congress headcount is set in the budget cycle, months out. No VP cuts an MSL three days
+before ESMO. A domain-expert judge will nod politely and quietly discount the demo.
+
+Worse, it tests the wrong variable. **4→3 tests capacity. The thing that actually breaks
+congress plans is surprise.** The product is called PressureTest — the pressure should be
+*information*, not headcount.
+
+### The programme proves the point in our own data
+
+The ESMO export was taken 2026-07-28, three months before the congress. It contains
+**zero late-breaking abstracts** — and it contains literal placeholder rows:
+
+> "Invited Discussant **one LBA TBC** and 790RO" — Rapid oral: Gastrointestinal tumours,
+> lower digestive · Almeria Auditorium, Hall 9 · Sat 24.10.2026, 14:45–16:15
+
+The official programme openly admits an unknown slot that will be filled by a late-breaker
+weeks before the event. Every congress plan is built against incomplete information and
+must be recompiled when the LBAs drop. That is the premise, and it is verifiable rather
+than asserted.
+
+### Real competitor shocks are already on the programme
+
+For an anti-EGFR franchise in colorectal cancer, these are genuine threats and both are
+real records:
+
+- **790RO** — QTX3034, oral G12D-preferring KRAS inhibitor + cetuximab ± mFOLFOX6 in
+  KRAS-G12D CRC · Ignacio Garrido-Laguna (Salt Lake City) · Sat 24.10, 14:45–16:15,
+  Almeria Auditorium Hall 9
+- **1007RO** — INCB161734, oral KRAS G12D inhibitor ± cetuximab in advanced CRC ·
+  Jayesh Desai (Melbourne) · Sun 25.10, 08:30–10:00, Cordoba Auditorium Hall 4
+
+### And the binding constraint is already real, not simulated
+
+**790RO (Sat 14:45–16:15, Almeria Hall 9) overlaps the J&J EONS dermatologic-care session
+(Sat 14:00–15:30, Tarragona Auditorium, Palacio Municipal).** Different buildings,
+overlapping 14:45–15:30. One person cannot do both. The conflict that drives the demo is
+in the source data — we invent nothing.
+
+**Recommended swap:** keep the counterfactual engine exactly as designed, but make the
+hero lever the competitor readout, not headcount. Demote 4→3 to a secondary slider.
+
+### The missing beat: rejection has to teach
+
+The plan has "a human accepts or rejects the replan," but rejection is a dead end. The
+strongest possible trust beat is a rejection that *sticks*:
+
+> The congress lead rejects the reroute — "that KOL is on a competitor's advisory board" —
+> and that becomes a durable constraint. Recompile, and the system never proposes it again.
+
+Ten seconds of demo. It converts the system from a recommender into something that
+accumulates institutional judgement, and it answers "can this be trusted?" better than any
+citation panel.
+
+### Minor: don't let attainment become activity
+
+"Objective attainment based on completed missions" is measuring activity as outcome — the
+exact criticism medical affairs already faces. Say plainly that we measure coverage and
+evidence capture, which are leading indicators, and that we deliberately do not claim
+behaviour change.
