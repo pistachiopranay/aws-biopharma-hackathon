@@ -348,3 +348,112 @@ same reason we never mock a Convoke response.
   whether the loop needs any network beyond localhost.
 - Still open from §8: does anyone on site have a **Convoke login**? One sign-in turns the
   adapter contract from assumption into fact.
+
+---
+
+## 11. Weaving in Bright Data, AWS, Convoke, and KOL-Copilot (Pranay, 18:05)
+
+Four things to place. The test for each is the same: **does it occupy a distinct layer, or
+is it a logo bolted on?** A judge who counts sponsor integrations is unimpressed; a judge
+who sees each one doing work that nothing else could do is convinced.
+
+### 11.1 The layer map — the answer to "why these four?"
+
+| Layer | Component | Why it can't be anything else |
+|---|---|---|
+| Outside-world sensor | **Bright Data** | the congress and its competitors are public; the shock has to arrive from the open web or it's scripted |
+| Field sensor | **Voice / LiveKit** | only the person in the room knows what the KOL actually asked |
+| Evidence plane | **Convoke** | what is *approved* is not on the open web; it's the regulated corpus |
+| Reasoning | **AWS Bedrock** | extraction, compilation, explanation |
+| The twin | **ours** | coverage, constraints, replan, opportunity cost — plus our own MCP server |
+
+Two independent real signal sources (open web + field voice), one regulated corpus, one
+model of the world. That's a coherent system, not an integration checklist.
+
+### 11.2 Bright Data — it makes our weakest beat real
+
+The weakest sentence in §9/§10 is *"a **simulated** competitive-intelligence alert elevates
+`790RO`."* Simulated is the word a judge hears. Bright Data removes it: the shock is
+discovered live from public sources on stage. **"We didn't script this alert — it's on the
+wire."** That is worth more than any feature.
+
+Three uses, in priority order:
+
+1. **The shock is real.** Monitor ESMO daily-reporter, press releases, ClinicalTrials.gov
+   for the competitor readout that elevates `790RO`. Verified working — see
+   `docs/BRIGHTDATA_MCP.md`; a single live query already returned a real ESMO GI 2026
+   article on cetuximab-combination data in KRAS-mutant CRC.
+2. **Entity resolution.** Our ESMO export has 54,225 person-rows and essentially no
+   context — a name, a role, a session. Which of them matter for a given objective, where
+   do they work, what have they published? That judgement (§4) is exactly the language
+   problem the agent exists to solve, and Bright Data supplies its input.
+3. **The durable constraint gets evidence.** "This KOL sits on a competitor's advisory
+   board" (§9) is currently the congress lead's unsupported assertion. Disclosure and
+   transparency records are public. The rejection becomes evidence-backed rather than
+   anecdotal — and it shows the system can *corroborate* a human's judgement, not just
+   store it.
+
+**Verified operational facts** (full detail in `docs/BRIGHTDATA_MCP.md`): the token is live
+but the account had **zero zones**, so the KOL-Copilot `/request` code path fails hard
+(`zone "serp" not found`). The **MCP endpoint works on the token alone** and auto-provisions
+its own zones. Use MCP.
+
+That has a pleasing architectural consequence: **we are an MCP client to Bright Data, an
+MCP client to Convoke, and an MCP server to everyone else.** MCP is the bus for the whole
+system rather than a sponsor tick-box.
+
+### 11.3 KOL-Copilot — take the plumbing, refuse the product
+
+The repo is a **Moss.dev reference demo** (Moss + Bright Data + LiveKit + OpenAI Agents
+SDK). Its domain is Medical Affairs KOL identification: parse a Phase 3 protocol → research
+experts → rank with citations → draft an MSL pre-call brief.
+
+**Two things follow, and they pull in opposite directions.**
+
+**Take the plumbing.** `agent-py` is a working LiveKit voice agent — STT, turn detection,
+endpointing, agent dispatch, and a Next.js frontend already wired to it. Voice was the
+single riskiest thing in §10 and this is it, pre-solved. Also worth lifting: the
+`Citation` / `ComplianceNote` schema shape and the evidence-backed card UI, which match our
+provenance rule already.
+
+**Refuse the product.** Two reasons, and the second is the important one.
+
+*First:* its voice loop points the wrong way. KOL Copilot's voice is a **query** interface —
+you ask the agent to find you KOLs. Ours is a **report** interface — the field states what
+happened and the twin updates. Same transport, opposite direction. §10 already ruled out
+the conversational assistant; adopting its agent design would smuggle it back in.
+
+*Second, and this is the real risk:* **the organizers shared this with everyone.** Its
+domain is adjacent to ours. Some number of teams will demo a variation of protocol → KOL
+ranking → brief. If we build on its product logic we compete on execution of an idea the
+room already has. Everything that makes us different is what it structurally lacks: it has
+no schedule, no coverage metric, no constraints, no counterfactual, no replan, and no loop
+back to a leadership plan. It ranks and drafts. It does not compile a mission or feel a
+shock. Keep that gap wide and visible.
+
+**One warning in its config:** the default stack is OpenAI + Deepgram + Cartesia + Moss.
+That is **zero AWS**. Inheriting it wholesale means arriving at an AWS hackathon with no
+AWS in the stack.
+
+### 11.4 AWS — decide it deliberately, don't bolt it on
+
+The honest read: nothing in §1–§10 *needs* AWS, and inventing a use to score points is the
+kind of thing judges see through immediately. The one integration that is both real and
+cheap is **Bedrock as the model behind the extraction and the compiler** — those inference
+calls are ours regardless, LiveKit's agent framework supports a Bedrock plugin, and it is a
+config swap rather than an architecture change.
+
+Everything else (Transcribe for STT, hosting, storage) is available but is decoration
+unless required.
+
+**This stays blocked on the question asked twice already and still unanswered: is AWS
+required for eligibility, or encouraged?** If required, Bedrock is the default path and we
+wire it first, before anything else, because a late model swap on demo day is how teams
+lose. If encouraged, it's a swap we make once the loop is closed.
+
+### 11.5 Credential handling
+
+The Bright Data token was pasted into the Buzz channel, so it is in relay history and
+should be considered compromised — rotate it. It is stored in `.env`, which is gitignored
+(verified), and is not in any commit. For anything else with a secret, the non-chat path is
+to write it straight into `.env` on this machine rather than sending it.
