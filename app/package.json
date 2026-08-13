@@ -6,6 +6,7 @@
     ".wasp/out/sdk/wasp"
   ],
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.0",
     "@openai/agents": "^0.14.3",
     "react": "^19.2.1",
     "react-dom": "^19.2.1",
