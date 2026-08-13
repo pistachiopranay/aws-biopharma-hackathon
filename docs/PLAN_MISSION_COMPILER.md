@@ -231,3 +231,120 @@ citation panel.
 exact criticism medical affairs already faces. Say plainly that we measure coverage and
 evidence capture, which are leading indicators, and that we deliberately do not claim
 behaviour change.
+
+---
+
+## 10. Two surfaces — and the loop finally closes (Pranay, 17:57)
+
+Pranay's shape: a **leadership console** (set objectives, monitor progress, approve
+suggested tasks, disseminate) and a **field view** (my tasks, the resources behind them,
+and voice capture on the go — "attended this talk, here's what I heard; talked to this
+HCP, he wants X").
+
+This is right, and it fixes a real hole in §1–§9. Everything above is a **planning**
+system: it compiles a plan, stress-tests it, replans on a shock. But every shock in the
+plan so far arrives from outside — a competitor readout, an LBA drop. That makes the twin
+a very good pre-congress tool that goes stale the moment the congress actually starts.
+
+**The field view is the sensor network.** Voice capture is not a convenience feature; it is
+the twin's *input edge*. Without it there is no twin — there is a plan. With it, the model
+of the congress updates from the congress.
+
+### 10.1 One state object, two lenses — not two apps
+
+The failure mode is building two apps in a hackathon day and demoing a tour of features.
+There is exactly one twin. The console and the field view are two projections of the same
+state, and they must be visibly wired: an action on one changes the other **while the judge
+is watching**. If a judge could believe these are two screens that don't talk, we have
+built the wrong thing.
+
+Practical consequence: shared state, one store, no per-surface logic. The field view is a
+phone-width web page, not a native app. Two browser windows side by side, or laptop +
+phone if we can get both on the same network.
+
+### 10.2 What the voice note has to do (and what it must not)
+
+Transcription is not the product. Everyone has Whisper. The product is **typing the
+utterance into the model**:
+
+| Utterance | Typed as | Effect on the twin |
+|---|---|---|
+| "Attended the KRAS G12D rapid oral" | mission completion + evidence capture | that triple flips covered; coverage recomputes |
+| "The KOL wants prophylactic rash data for Vectibix" | **unmet evidence demand** | no approved block exists → content gap opens on the console |
+| "He's on a competitor advisory board" | durable constraint (§9) | recompile; never proposed again |
+| "The session ran long, I missed the 15:00" | schedule deviation | downstream assignments re-checked |
+
+The demo moment is: **a voice note from the floor changes a number on the leadership
+dashboard.** That is the digital-twin claim proven live rather than asserted. Nobody at
+this hackathon will show a closed loop.
+
+Three hard rules on the extraction:
+
+1. **Structured extraction with confidence, and it shows its work.** The MSL sees what the
+   system understood before it commits — utterance → extracted objects → state change. On
+   low confidence it asks *one* clarifying question rather than guessing. A twin that
+   silently mis-parses the field is worse than no twin.
+2. **The field view never renders generated claims.** What an MSL sees as "resources" is
+   approved content only — this is the natural, honest home for Convoke: their material,
+   surfaced by our targeting, at the point of need. A gap renders as a gap, never as prose.
+3. **Voice is one-directional (field → twin).** No conversational assistant, no voice
+   output. That is a different product and a whole extra day.
+
+### 10.3 Approval: a policy, not a rubber stamp
+
+"Leadership approves suggested tasks" is the right instinct but the wrong default. No VP
+approves every task; a queue of 40 pending items is exactly the workflow medical affairs
+already hates. Make approval **thresholded**:
+
+- Auto-dispatch when the replan stays inside an already-approved objective and uses
+  already-approved evidence.
+- **Escalate** only when it crosses a line worth a human: new content is required,
+  the evidence is adjacent rather than on-label, a restricted-list KOL is involved, or the
+  cost of the change exceeds a set number of person-days.
+
+This is better product *and* better demo. A system that shows judgement about what deserves
+a human beats one that asks permission for everything — and the escalation is a far more
+interesting thing to put on screen than an inbox.
+
+Note on "disseminate": keep dissemination inside our system (task dispatch to the field
+view). Pushing content *into* Convoke is writeback, and we still have no evidence writeback
+exists (§5). Do not design a demo beat that depends on it.
+
+### 10.4 What this does to the demo — the full circuit, ~2 minutes
+
+Same fire drill as §9, now with three actors in one unbroken loop:
+
+1. **Console.** Leadership objective on screen, plan compiled, coverage at N%.
+2. **Shock.** Competitive alert elevates real session `790RO`. Twin recompiles, finds the
+   real 790RO ↔ EONS derm-session time-space conflict, proposes a reroute.
+3. **Escalation, not a queue.** It crosses a threshold (adjacent evidence), so it lands in
+   front of the congress lead — who **rejects** it: the KOL sits on a competitor's board.
+   That becomes a durable constraint. Recompile.
+4. **Field.** Second window: the MSL's phone. The revised task appears, with the approved
+   resource attached.
+5. **Voice from the floor.** MSL speaks: *"Just came out of the rapid oral — the KOL asked
+   for prophylactic rash data on Vectibix and we have nothing."*
+6. **Back to the console.** Mission completes, coverage ticks, and a **content gap opens
+   with demand evidence attached** — which is precisely the payload `list_content_gaps`
+   hands back to Convoke (§5).
+
+The loop closes on stage. Objective → constraint → evidence → action → field → objective.
+
+### 10.5 Cuts this forces
+
+Adding a second surface has to be paid for. Cut: auth and roles (two windows, no login),
+notifications infrastructure (poll), any native mobile, offline capture, multi-congress,
+and any field-view feature beyond *my tasks / the evidence behind them / capture*.
+
+**And one non-negotiable operational hedge:** a live mic on a conference floor will fail.
+Have a pre-recorded audio file that goes through the **identical** pipeline as a fallback.
+We play a real recording through the real extractor — we never fake a transcript, for the
+same reason we never mock a Convoke response.
+
+### 10.6 New open questions
+
+- Can we demo on **two devices** (laptop console + phone field view) on venue wifi, or do
+  we need two browser windows on one machine? Decides how the field view is styled and
+  whether the loop needs any network beyond localhost.
+- Still open from §8: does anyone on site have a **Convoke login**? One sign-in turns the
+  adapter contract from assumption into fact.
