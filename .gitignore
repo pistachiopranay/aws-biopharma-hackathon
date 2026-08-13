@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.local
+data/raw/
+data/interim/
+.DS_Store
+node_modules/
+dist/
+.aws-sam/
+cdk.out/
+*.log
