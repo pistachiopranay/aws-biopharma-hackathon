@@ -28,3 +28,28 @@ provided. The Luma link is sign-in gated and no public page describes this event
 - **OpenAI key:** working service-account key stored in gitignored `.env`. Available
   models are chat/reasoning only (gpt-5.x family) — **no embeddings model on this key**,
   so retrieval must be lexical/BM25 or use a separate embedding provider.
+
+## 2026-08-13 — Demo fixture locked: ESMO 2026 + RYBREVANT/VECTIBIX pair
+
+- **Congress:** ESMO Congress 2026 (Madrid, 23–27 Oct 2026), replacing the AAD 2026
+  sketch. Proposed by Fizz; verified independently. Local export at
+  `OUTBOX/ESMO_2026_PROGRAM_EXPORT/` — 6,804 items, 54,225 person-role rows, real named
+  speakers, rooms, and times. Congress is still in the future, so pre-event planning in
+  the demo is authentic rather than re-enacted.
+- **Approved-source pair (both verified live from openFDA):**
+  - RYBREVANT (amivantamab, eff. 2025-11-11) — label *does* carry a prophylaxis regimen
+    (doxycycline/minocycline 100 mg BID × 12 wk, clindamycin 1% scalp lotion, 4%
+    chlorhexidine). Cited answer path.
+  - VECTIBIX (panitumumab, eff. 2026-06-23) — boxed warning, rash ×35, acneiform ×11, but
+    **zero** occurrences of doxycycline/minocycline/tetracycline/clindamycin/prophylax*/
+    antibiotic/emollient/topical steroid. Only preventive text is "Limit sun exposure."
+    Gap path.
+  - This corrects Fizz's earlier single-drug framing: the contrast between the two labels
+    on the *same* clinical question is what proves real retrieval.
+- **Gap routing target:** ESMO 2026 poster **2700P** (COCOON cohort, prevention of
+  dermatologic AEs, presenter Byoung Chul Cho, Mon 26.10.2026 12:00) plus the J&J EONS
+  satellite symposium talk on dermatological care in EGFR-mutated NSCLC (Sat 24.10.2026).
+- **Compliance guardrail:** the demo must NOT imply the amivantamab regimen transfers to
+  panitumumab — different agent and indication. Adjacency is labelled in the UI as
+  "evidence to assess, not to cite."
+- Detail and re-verification commands in `docs/DEMO_FIXTURE.md`.

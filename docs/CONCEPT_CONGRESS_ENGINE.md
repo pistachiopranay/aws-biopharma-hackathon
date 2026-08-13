@@ -110,6 +110,11 @@ worth more than an hour of guessing.
 
 Everything below is one continuous story. Resist building anything not on this line.
 
+> **The AAD 2026 / single-drug framing below is superseded.** The verified fixture is
+> ESMO Congress 2026 with the RYBREVANT / VECTIBIX label pair — see
+> `docs/DEMO_FIXTURE.md`. The six beats hold; only the drug, congress, and the source of
+> the "honest miss" changed. Step 5's gap now routes to a real ESMO session (2700P).
+
 1. **Objective set.** VP Medical Affairs states an objective for the congress:
    *"Improve derm KOL confidence in rash management for [drug] at AAD 2026."*
    Measurable, owned, time-boxed.
@@ -178,9 +183,10 @@ Cut, explicitly, and say so on stage if asked:
 
 ## 9. Open questions for Pranay
 
-1. **Therapeutic area to anchor on.** The demo is much sharper with one real drug, one
-   real label, one real congress. Oncology rash (EGFR inhibitor) is the natural fit for
-   the rash-management example and has excellent public data. Confirm or pick another.
+1. ~~**Therapeutic area to anchor on.**~~ **RESOLVED 2026-08-13.** ESMO Congress 2026
+   (Madrid, 23–27 Oct — still in the future), anti-EGFR dermatologic toxicity, with a
+   verified two-label pair: RYBREVANT has an approved prophylaxis regimen on-label,
+   VECTIBIX has none. See `docs/DEMO_FIXTURE.md`. Supersedes the AAD 2026 sketch in §5.
 2. **Who's on the team and what can they build?** Scope depends entirely on headcount.
 3. **AWS requirement.** Are we required to run on AWS/Bedrock to be eligible? We have an
    OpenAI key working; if judging requires AWS we need Bedrock access early.
