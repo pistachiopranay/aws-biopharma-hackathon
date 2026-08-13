@@ -53,3 +53,18 @@ provided. The Luma link is sign-in gated and no public page describes this event
   panitumumab — different agent and indication. Adjacency is labelled in the UI as
   "evidence to assess, not to cite."
 - Detail and re-verification commands in `docs/DEMO_FIXTURE.md`.
+
+## 2026-08-13 — Pivot to Congress Mission Compiler; Convoke MCP verified live
+
+- **Pivot:** product is the **Congress Mission Compiler**, not a content engine. Content
+  reuse becomes the safety substrate. Plan: `docs/PLAN_MISSION_COMPILER.md`.
+- **Convoke MCP is real and reachable** — corrects the 17:24 entry which concluded from
+  the marketing site that no integration surface exists. `https://mcp.convoke.bio/mcp`
+  returns a spec-compliant 401 auth challenge; DCR at `/register` returns **201** with no
+  approval step; `/authorize` 302s to Clerk with PKCE S256 intact. Only a Convoke account
+  is missing. Evidence: `docs/CONVOKE_MCP.md`.
+- **Tool catalogue still unseen.** Do not assert tool names, writeback, or citation
+  structure. `user:org:read` is the only hint and points read-only.
+- **Build status: paused at Pranay's request** (17:33 "just prepare"). A working OAuth +
+  `tools/list` connector exists locally at `scripts/convoke_mcp_connect.py` but is
+  deliberately **not committed** pending green-light.

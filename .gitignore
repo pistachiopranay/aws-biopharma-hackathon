@@ -11,3 +11,5 @@ dist/
 .aws-sam/
 cdk.out/
 *.log
+
+.convoke_tokens.json
