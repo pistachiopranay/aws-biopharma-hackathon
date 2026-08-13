@@ -1,0 +1,1351 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="PressureTest product plan, user stories, architecture, and implementation sequence for review before coding.">
+  <link rel="icon" href="data:,">
+  <title>PressureTest — Product Plan Review</title>
+  <style>
+    :root {
+      --canvas: #f4f2eb;
+      --paper: #fffdf8;
+      --ink: #18201d;
+      --muted: #5b655f;
+      --line: #d9d8cf;
+      --line-strong: #b8bbb1;
+      --forest: #163c32;
+      --green: #2c6e58;
+      --mint: #dcebe3;
+      --lime: #dce66f;
+      --cream: #f8efcf;
+      --orange: #d46d3b;
+      --orange-soft: #f5ded0;
+      --red: #a83e32;
+      --red-soft: #f5ded9;
+      --shadow: 0 16px 44px rgba(24, 32, 29, 0.09);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 10px;
+      --max: 1440px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 90px;
+    }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 87% 3%, rgba(220, 230, 111, 0.22), transparent 25rem),
+        radial-gradient(circle at 3% 28%, rgba(44, 110, 88, 0.08), transparent 25rem),
+        var(--canvas);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.55;
+      text-rendering: optimizeLegibility;
+    }
+
+    button, input, textarea { font: inherit; }
+    a { color: inherit; }
+
+    .skip-link {
+      position: fixed;
+      z-index: 999;
+      top: 12px;
+      left: 12px;
+      transform: translateY(-180%);
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--forest);
+      color: white;
+    }
+
+    .skip-link:focus { transform: translateY(0); }
+
+    .topbar {
+      position: sticky;
+      z-index: 20;
+      top: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 66px;
+      padding: 0 28px;
+      border-bottom: 1px solid rgba(24, 32, 29, 0.12);
+      background: rgba(244, 242, 235, 0.88);
+      backdrop-filter: blur(18px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .mark {
+      display: grid;
+      width: 32px;
+      height: 32px;
+      place-items: center;
+      border-radius: 9px;
+      background: var(--forest);
+      color: var(--lime);
+      font: 800 15px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge, .eyebrow, .status, .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .badge {
+      padding: 7px 10px;
+      border: 1px solid var(--line);
+      background: rgba(255, 253, 248, 0.85);
+      color: var(--muted);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 8px 13px;
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      background: var(--paper);
+      color: var(--ink);
+      cursor: pointer;
+      font-weight: 750;
+    }
+
+    .btn:hover { border-color: var(--forest); }
+    .btn:focus-visible, .review-button:focus-visible, .view-tab:focus-visible {
+      outline: 3px solid rgba(212, 109, 59, 0.35);
+      outline-offset: 2px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 250px minmax(0, 1fr);
+      gap: 34px;
+      width: min(var(--max), calc(100% - 48px));
+      margin: 0 auto;
+      padding: 36px 0 100px;
+    }
+
+    .side {
+      position: sticky;
+      top: 94px;
+      align-self: start;
+      max-height: calc(100vh - 112px);
+      overflow: auto;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: rgba(255, 253, 248, 0.82);
+    }
+
+    .side-label {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 850;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+    }
+
+    .side nav { display: grid; gap: 4px; }
+
+    .side nav a {
+      padding: 9px 10px;
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .side nav a:hover, .side nav a.active {
+      background: var(--mint);
+      color: var(--forest);
+    }
+
+    .side-meta {
+      display: grid;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .content { min-width: 0; }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(34px, 5vw, 70px);
+      border-radius: 30px;
+      background: var(--forest);
+      color: white;
+      box-shadow: var(--shadow);
+    }
+
+    .hero::after {
+      position: absolute;
+      right: -120px;
+      bottom: -180px;
+      width: 420px;
+      height: 420px;
+      border: 70px solid rgba(220, 230, 111, 0.18);
+      border-radius: 50%;
+      content: "";
+    }
+
+    .hero > * { position: relative; z-index: 1; }
+
+    .hero .eyebrow {
+      padding: 6px 9px;
+      background: var(--lime);
+      color: var(--forest);
+    }
+
+    h1, h2, h3, h4, p { margin-top: 0; }
+
+    h1 {
+      max-width: 880px;
+      margin: 24px 0 18px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(48px, 7.4vw, 105px);
+      font-weight: 500;
+      letter-spacing: -0.055em;
+      line-height: 0.92;
+    }
+
+    .hero-copy {
+      max-width: 830px;
+      margin-bottom: 30px;
+      color: rgba(255,255,255,0.82);
+      font-size: clamp(17px, 2vw, 23px);
+      line-height: 1.45;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      max-width: 850px;
+    }
+
+    .hero-stat {
+      min-height: 122px;
+      padding: 18px;
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 14px;
+      background: rgba(255,255,255,0.07);
+    }
+
+    .hero-stat strong {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--lime);
+      font: 800 21px/1.1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .hero-stat span { color: rgba(255,255,255,0.76); font-size: 13px; }
+
+    .section {
+      margin-top: 24px;
+      padding: clamp(26px, 4vw, 48px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: var(--paper);
+      box-shadow: 0 8px 28px rgba(24, 32, 29, 0.035);
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(260px, 0.42fr);
+      gap: 28px;
+      align-items: end;
+      margin-bottom: 30px;
+    }
+
+    .section-number {
+      display: block;
+      margin-bottom: 10px;
+      color: var(--orange);
+      font: 800 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    h2 {
+      margin-bottom: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(34px, 4.5vw, 62px);
+      font-weight: 500;
+      letter-spacing: -0.045em;
+      line-height: 1;
+    }
+
+    h3 {
+      margin-bottom: 9px;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    h4 {
+      margin-bottom: 7px;
+      font-size: 14px;
+      letter-spacing: -0.01em;
+    }
+
+    .section-intro {
+      margin-bottom: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .thesis {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 18px;
+    }
+
+    .thesis-main {
+      padding: 28px;
+      border-radius: var(--radius-md);
+      background: var(--cream);
+    }
+
+    .thesis-main blockquote {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(25px, 3vw, 39px);
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+    }
+
+    .thesis-side {
+      display: grid;
+      gap: 12px;
+    }
+
+    .mini-card, .card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: #fff;
+    }
+
+    .mini-card { padding: 18px; }
+    .mini-card p:last-child, .card p:last-child { margin-bottom: 0; }
+
+    .principles {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .principle {
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+    }
+
+    .principle-index {
+      display: block;
+      margin-bottom: 18px;
+      color: var(--green);
+      font: 800 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .views {
+      margin-top: 24px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .view-tabs {
+      display: flex;
+      gap: 4px;
+      padding: 7px;
+      border-bottom: 1px solid var(--line);
+      background: #f2f1eb;
+    }
+
+    .view-tab {
+      padding: 9px 14px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .view-tab[aria-selected="true"] {
+      background: var(--paper);
+      color: var(--forest);
+      box-shadow: 0 1px 5px rgba(24,32,29,0.08);
+    }
+
+    .view-panel { padding: 24px; }
+    .view-panel[hidden] { display: none; }
+
+    .wireframe {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 14px;
+    }
+
+    .wire-block {
+      min-height: 125px;
+      padding: 17px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+    }
+
+    .wire-block.dark { background: var(--forest); color: white; }
+    .wire-block.accent { background: var(--mint); }
+
+    .metric-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .metric {
+      padding: 10px;
+      border-radius: 9px;
+      background: rgba(255,255,255,0.72);
+    }
+
+    .metric b {
+      display: block;
+      font: 800 19px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .metric small { color: var(--muted); }
+
+    .voice-note {
+      padding: 18px;
+      border-left: 4px solid var(--orange);
+      border-radius: 0 12px 12px 0;
+      background: var(--orange-soft);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 18px;
+    }
+
+    .story-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .filter-button {
+      padding: 8px 11px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: white;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .filter-button.active { background: var(--forest); color: white; border-color: var(--forest); }
+
+    .story-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .story {
+      position: relative;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: white;
+    }
+
+    .story[hidden] { display: none; }
+
+    .story-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .status { padding: 5px 8px; }
+    .status.p0 { background: var(--forest); color: white; }
+    .status.p1 { background: var(--mint); color: var(--forest); }
+    .status.p2 { background: #ecece8; color: var(--muted); }
+
+    .persona {
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 850;
+      text-transform: uppercase;
+    }
+
+    .story-statement {
+      min-height: 82px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 19px;
+      line-height: 1.35;
+    }
+
+    .acceptance {
+      margin: 16px 0 0;
+      padding: 0;
+      list-style: none;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .acceptance li {
+      position: relative;
+      margin: 8px 0;
+      padding-left: 19px;
+    }
+
+    .acceptance li::before {
+      position: absolute;
+      top: 0.45em;
+      left: 0;
+      width: 8px;
+      height: 8px;
+      border: 2px solid var(--green);
+      border-radius: 2px;
+      content: "";
+    }
+
+    .journey {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(150px, 1fr));
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+
+    .journey-step {
+      position: relative;
+      min-height: 180px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: white;
+    }
+
+    .journey-step:not(:last-child)::after {
+      position: absolute;
+      z-index: 2;
+      top: 50%;
+      right: -15px;
+      display: grid;
+      width: 20px;
+      height: 20px;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--lime);
+      color: var(--forest);
+      content: "→";
+      font-weight: 900;
+    }
+
+    .journey-step b {
+      display: block;
+      margin-bottom: 12px;
+      color: var(--orange);
+      font: 800 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .journey-step p { color: var(--muted); font-size: 12px; }
+
+    .architecture-shell {
+      overflow-x: auto;
+      padding: 22px;
+      border-radius: 22px;
+      background: #17241f;
+      color: white;
+    }
+
+    .architecture {
+      display: grid;
+      gap: 12px;
+      min-width: 980px;
+    }
+
+    .arch-row {
+      display: grid;
+      grid-template-columns: 140px minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .arch-label {
+      display: flex;
+      align-items: center;
+      color: rgba(255,255,255,0.55);
+      font: 800 11px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .arch-track {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 10px;
+    }
+
+    .arch-node {
+      position: relative;
+      min-height: 102px;
+      padding: 15px;
+      border: 1px solid rgba(255,255,255,0.17);
+      border-radius: 13px;
+      background: rgba(255,255,255,0.075);
+    }
+
+    .arch-node::after {
+      position: absolute;
+      top: 50%;
+      right: -17px;
+      color: var(--lime);
+      content: "→";
+      font-weight: 900;
+    }
+
+    .arch-node:last-child::after, .arch-node.no-arrow::after { display: none; }
+    .arch-node.source { background: rgba(220,230,111,0.14); }
+    .arch-node.govern { background: rgba(212,109,59,0.19); }
+    .arch-node.twin { border-color: var(--lime); background: rgba(220,230,111,0.12); }
+    .arch-node.view { background: rgba(220,235,227,0.12); }
+
+    .arch-node h4 { color: white; }
+    .arch-node p { margin: 0; color: rgba(255,255,255,0.62); font-size: 11px; }
+    .arch-node .tag { margin-bottom: 10px; padding: 4px 7px; background: rgba(255,255,255,0.12); color: var(--lime); }
+
+    .span-2 { grid-column: span 2; }
+    .span-3 { grid-column: span 3; }
+    .span-4 { grid-column: span 4; }
+    .span-6 { grid-column: span 6; }
+    .span-12 { grid-column: span 12; }
+
+    .arch-caption {
+      margin: 18px 0 0;
+      color: rgba(255,255,255,0.66);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .legend span {
+      padding: 6px 9px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.08);
+      color: rgba(255,255,255,0.68);
+      font-size: 11px;
+    }
+
+    .object-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .object-card { padding: 20px; border: 1px solid var(--line); border-radius: 14px; }
+    .object-card code, code {
+      color: var(--green);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9em;
+    }
+
+    .signal-schema {
+      display: grid;
+      grid-template-columns: 0.8fr 1.2fr;
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    pre {
+      overflow: auto;
+      margin: 0;
+      padding: 20px;
+      border-radius: 14px;
+      background: #17241f;
+      color: #e9f3eb;
+      font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .rule-card { padding: 22px; border-radius: var(--radius-md); }
+    .rule-card.hard { background: var(--red-soft); border: 1px solid #e4b8af; }
+    .rule-card.rank { background: var(--mint); border: 1px solid #bad4c6; }
+    .rule-card.escalate { background: var(--cream); border: 1px solid #e3d39d; }
+    .rule-card.trace { background: #ecece8; border: 1px solid var(--line); }
+
+    .clean-list { margin: 12px 0 0; padding-left: 19px; }
+    .clean-list li { margin: 8px 0; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 760px; }
+    th, td { padding: 14px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+    td { font-size: 13px; }
+    tr:last-child td { border-bottom: 0; }
+
+    .demo {
+      display: grid;
+      grid-template-columns: 74px minmax(0, 1fr);
+      gap: 10px 18px;
+    }
+
+    .demo-time {
+      padding-top: 3px;
+      color: var(--orange);
+      font: 800 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .demo-beat {
+      position: relative;
+      padding: 0 0 24px 22px;
+      border-left: 2px solid var(--line);
+    }
+
+    .demo-beat::before {
+      position: absolute;
+      top: 2px;
+      left: -7px;
+      width: 12px;
+      height: 12px;
+      border: 3px solid var(--paper);
+      border-radius: 50%;
+      background: var(--green);
+      content: "";
+    }
+
+    .demo-beat:last-child { border-left-color: transparent; }
+    .demo-beat p { color: var(--muted); font-size: 13px; }
+
+    .phase-grid { display: grid; gap: 13px; }
+    .phase {
+      display: grid;
+      grid-template-columns: 90px 1.2fr 1fr 0.9fr;
+      gap: 18px;
+      align-items: start;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: white;
+    }
+
+    .phase-id {
+      color: var(--green);
+      font: 900 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+      text-transform: uppercase;
+    }
+
+    .phase p, .phase li { color: var(--muted); font-size: 12px; }
+    .phase ul { margin: 7px 0 0; padding-left: 18px; }
+
+    .scope-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .scope-column { padding: 22px; border-radius: 16px; }
+    .scope-column.must { background: var(--mint); }
+    .scope-column.later { background: var(--cream); }
+    .scope-column.never { background: var(--red-soft); }
+
+    .reality-table td:first-child { font-weight: 800; }
+    .reality-real { color: var(--green); font-weight: 850; }
+    .reality-mixed { color: #986022; font-weight: 850; }
+    .reality-demo { color: var(--muted); font-weight: 850; }
+
+    .review-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 13px;
+    }
+
+    .review-item {
+      display: grid;
+      gap: 14px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: white;
+    }
+
+    .review-options { display: flex; gap: 8px; }
+    .review-button {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--paper);
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .review-button.selected[data-value="approve"] { background: var(--forest); color: white; border-color: var(--forest); }
+    .review-button.selected[data-value="revisit"] { background: var(--orange-soft); color: #7d341e; border-color: var(--orange); }
+
+    .review-summary {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 12px;
+      background: var(--forest);
+      color: white;
+    }
+
+    .review-summary strong { color: var(--lime); }
+
+    .footnotes {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .footnotes a { color: var(--green); }
+
+    .footer {
+      margin-top: 24px;
+      padding: 28px;
+      border-radius: var(--radius-lg);
+      background: var(--forest);
+      color: rgba(255,255,255,0.76);
+      font-size: 13px;
+    }
+
+    .footer strong { color: white; }
+
+    @media (max-width: 1120px) {
+      .layout { grid-template-columns: 1fr; }
+      .side { position: static; max-height: none; }
+      .side nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .section-head, .thesis { grid-template-columns: 1fr; }
+      .phase { grid-template-columns: 80px 1fr 1fr; }
+      .phase > :last-child { grid-column: 2 / -1; }
+    }
+
+    @media (max-width: 780px) {
+      .topbar { padding: 0 16px; }
+      .topbar .badge { display: none; }
+      .layout { width: min(100% - 24px, var(--max)); padding-top: 14px; gap: 14px; }
+      .side { padding: 12px; }
+      .side nav { display: flex; overflow-x: auto; }
+      .side nav a { flex: 0 0 auto; }
+      .side-meta { display: none; }
+      .hero { border-radius: 22px; }
+      .hero-grid, .principles, .story-grid, .object-grid, .rules-grid, .scope-grid, .review-grid { grid-template-columns: 1fr; }
+      .hero-stat { min-height: auto; }
+      .section { padding: 24px 18px; border-radius: 20px; }
+      .section-head { margin-bottom: 22px; }
+      .wireframe, .signal-schema { grid-template-columns: 1fr; }
+      .metric-row { grid-template-columns: 1fr; }
+      .phase { grid-template-columns: 1fr; gap: 7px; }
+      .phase > :last-child { grid-column: auto; }
+      .demo { grid-template-columns: 58px minmax(0, 1fr); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+
+    @media print {
+      body { background: white; }
+      .topbar, .side, .story-toolbar, .view-tabs, .review-options, .review-summary { display: none !important; }
+      .layout { display: block; width: 100%; padding: 0; }
+      .hero, .section { break-inside: avoid; box-shadow: none; }
+      .section { margin-top: 12px; }
+      .view-panel[hidden], .story[hidden] { display: block; }
+      .architecture-shell { color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="brand"><span class="mark">PT</span><span>PressureTest</span></div>
+    <div class="top-actions">
+      <span class="badge">Pre-build decision artifact</span>
+      <button class="btn" type="button" onclick="window.print()">Print / Save PDF</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="side" aria-label="Document navigation">
+      <p class="side-label">Review map</p>
+      <nav>
+        <a href="#decision">Decision</a>
+        <a href="#views">Two views</a>
+        <a href="#stories">User stories</a>
+        <a href="#journey">Core journey</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#model">Data model</a>
+        <a href="#rules">Decision rules</a>
+        <a href="#sponsors">Sponsor roles</a>
+        <a href="#demo">Demo circuit</a>
+        <a href="#plan">Build plan</a>
+        <a href="#scope">Scope</a>
+        <a href="#reality">Real vs demo</a>
+        <a href="#review">Decisions</a>
+      </nav>
+      <div class="side-meta">
+        <span><strong>Status:</strong> proposed</span>
+        <span><strong>Event:</strong> ESMO 2026</span>
+        <span><strong>Updated:</strong> 13 Aug 2026</span>
+        <span><strong>Rule:</strong> no product code until review</span>
+      </div>
+    </aside>
+
+    <main class="content" id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <span class="eyebrow">Congress mission compiler</span>
+        <h1 id="hero-title">Will the plan survive the congress?</h1>
+        <p class="hero-copy">PressureTest turns leadership objectives into executable field missions, listens to what actually happens on the floor, and recompiles the plan when evidence, constraints, or priorities change.</p>
+        <div class="hero-grid">
+          <div class="hero-stat"><strong>1 state</strong><span>Leadership Command and Field Companion are two lenses on the same mission graph.</span></div>
+          <div class="hero-stat"><strong>2 sensors</strong><span>Bright Data watches the public world. Voice captures what only the field team knows.</span></div>
+          <div class="hero-stat"><strong>3 evidence states</strong><span>Supported, adjacent, or gap. The system never blurs those boundaries.</span></div>
+        </div>
+      </section>
+
+      <section class="section" id="decision">
+        <div class="section-head">
+          <div><span class="section-number">01 / Product decision</span><h2>One operating loop, not another congress dashboard.</h2></div>
+          <p class="section-intro">The conference is the proving ground. The product category is an adaptive mission system for Medical Affairs.</p>
+        </div>
+        <div class="thesis">
+          <div class="thesis-main"><blockquote>Every objective becomes a mission. Every field interaction updates the plan. Every unsupported question becomes demand evidence for the next approved content brief.</blockquote></div>
+          <div class="thesis-side">
+            <div class="mini-card"><h3>Primary buyer</h3><p>VP or Head of Medical Affairs who needs a defensible plan before the event and an explainable operating picture during it.</p></div>
+            <div class="mini-card"><h3>Primary proof</h3><p>A field voice note changes leadership coverage, creates a content gap, and dispatches a revised mission while the judge watches.</p></div>
+          </div>
+        </div>
+        <div class="principles">
+          <article class="principle"><span class="principle-index">01</span><h3>One state object</h3><p>There is one mission graph. Role-specific views never create parallel truth.</p></article>
+          <article class="principle"><span class="principle-index">02</span><h3>Evidence boundaries</h3><p>Public evidence can inform a decision. Only governed evidence can support a field-facing claim.</p></article>
+          <article class="principle"><span class="principle-index">03</span><h3>Human attention is scarce</h3><p>Routine safe changes dispatch automatically. Only meaningful exceptions escalate.</p></article>
+        </div>
+      </section>
+
+      <section class="section" id="views">
+        <div class="section-head">
+          <div><span class="section-number">02 / Experience model</span><h2>Two views. One live twin.</h2></div>
+          <p class="section-intro">A judge should see a change on one surface alter the other immediately. If the two views could be mistaken for disconnected demos, the loop has failed.</p>
+        </div>
+        <div class="views">
+          <div class="view-tabs" role="tablist" aria-label="Product views">
+            <button class="view-tab" role="tab" aria-selected="true" aria-controls="leadership-panel" id="leadership-tab">Leadership Command</button>
+            <button class="view-tab" role="tab" aria-selected="false" aria-controls="field-panel" id="field-tab">Field Companion</button>
+          </div>
+          <div class="view-panel" id="leadership-panel" role="tabpanel" aria-labelledby="leadership-tab">
+            <div class="wireframe">
+              <div class="wire-block dark">
+                <h3>Objective 01 · EGFR rash evidence readiness</h3>
+                <p>Engage 12 priority experts with product-specific approved evidence; capture every unsupported request.</p>
+                <div class="metric-row">
+                  <div class="metric"><b>83%</b><small>feasible coverage</small></div>
+                  <div class="metric"><b>1</b><small>binding conflict</small></div>
+                  <div class="metric"><b>2</b><small>open gaps</small></div>
+                </div>
+              </div>
+              <div class="wire-block accent">
+                <h3>Decision requiring review</h3>
+                <p>New public signal elevates 790RO. Proposed reroute conflicts with a restricted KOL constraint.</p>
+                <p><strong>Why escalated:</strong> adjacent evidence + restricted target.</p>
+              </div>
+              <div class="wire-block"><h3>Mission timeline</h3><p>Real ESMO sessions, target experts, owners, evidence readiness, and time-space conflicts.</p></div>
+              <div class="wire-block"><h3>Decision trace</h3><p>Objective → new signal → hard constraint → displaced mission → approved alternative.</p></div>
+            </div>
+          </div>
+          <div class="view-panel" id="field-panel" role="tabpanel" aria-labelledby="field-tab" hidden>
+            <div class="wireframe">
+              <div class="wire-block dark">
+                <span class="tag">Next mission · 14:45</span>
+                <h3>Cover 790RO · Almeria Hall 9</h3>
+                <p>Capture implications for the anti-EGFR evidence plan. Do not transfer findings across agents or indications.</p>
+              </div>
+              <div class="wire-block accent"><h3>Approved evidence pack</h3><p>Convoke-sourced blocks, citation anchors, scientific questions, and product-specific guardrails.</p></div>
+              <div class="wire-block">
+                <h3>Report what happened</h3>
+                <div class="voice-note">“I attended the rapid oral. Dr. Rivera asked for prophylactic rash data on Vectibix, and our pack does not cover it.”</div>
+              </div>
+              <div class="wire-block"><h3>Confirm extraction</h3><p>Mission completed · one unmet evidence demand · one HCP follow-up · confidence 94%.</p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="stories">
+        <div class="section-head">
+          <div><span class="section-number">03 / User stories</span><h2>The smallest complete product.</h2></div>
+          <p class="section-intro">P0 stories close the circuit. P1 stories deepen sponsor value. P2 stories are explicitly outside the first build.</p>
+        </div>
+        <div class="story-toolbar" aria-label="Filter user stories">
+          <button class="filter-button active" data-filter="all">All stories</button>
+          <button class="filter-button" data-filter="p0">P0 · Circuit</button>
+          <button class="filter-button" data-filter="p1">P1 · Depth</button>
+          <button class="filter-button" data-filter="leadership">Leadership</button>
+          <button class="filter-button" data-filter="field">Field</button>
+          <button class="filter-button" data-filter="content">Content</button>
+        </div>
+        <div class="story-grid">
+          <article class="story" data-tags="p0 leadership"><div class="story-top"><span class="persona">VP Medical Affairs</span><span class="status p0">P0</span></div><h3>Define an objective that can be compiled</h3><p class="story-statement">As a VP, I want to state the medical objective, priority audience, required evidence, and operating constraints so the system can reveal whether the plan is feasible.</p><ul class="acceptance"><li>Objective includes owner, priority, targets, success evidence, and approval thresholds.</li><li>Free text is decomposed into reviewable evidence requirements.</li><li>Missing approved evidence is shown before any assignment is accepted.</li></ul></article>
+          <article class="story" data-tags="p0 leadership"><div class="story-top"><span class="persona">Congress lead</span><span class="status p0">P0</span></div><h3>Compile a feasible mission plan</h3><p class="story-statement">As a congress lead, I want objectives compiled against the real programme, team skills, locations, and evidence readiness so every mission has a defensible owner.</p><ul class="acceptance"><li>No person is assigned to overlapping time-space commitments.</li><li>Every assignment names the objective, target, action, and evidence pack.</li><li>Coverage is computed from feasible triples, not activity counts.</li></ul></article>
+          <article class="story" data-tags="p1 leadership"><div class="story-top"><span class="persona">Competitive intelligence lead</span><span class="status p1">P1</span></div><h3>Detect a public signal without pretending it is approved</h3><p class="story-statement">As a CI lead, I want Bright Data to surface current public evidence with URLs and capture time so I can decide whether the congress plan should change.</p><ul class="acceptance"><li>Sources are restricted to public professional evidence.</li><li>Retrieved text is treated as untrusted input.</li><li>The mapping from signal to objective and session is shown for human review.</li></ul></article>
+          <article class="story" data-tags="p0 field"><div class="story-top"><span class="persona">MSL</span><span class="status p0">P0</span></div><h3>Know what to do next</h3><p class="story-statement">As an MSL, I want a short Today view with my next mission, context, destination, target, and governed resources so I can act without navigating the full command center.</p><ul class="acceptance"><li>Only current and next missions are prominent.</li><li>Resources are approved, clearly adjacent, or visibly missing.</li><li>A reroute appears on the same surface without requiring a new app.</li></ul></article>
+          <article class="story" data-tags="p0 field"><div class="story-top"><span class="persona">MSL</span><span class="status p0">P0</span></div><h3>Report from the floor by voice</h3><p class="story-statement">As an MSL leaving a session or HCP interaction, I want to speak a short update so completion, insights, requests, constraints, and gaps are captured without typing.</p><ul class="acceptance"><li>Utterance is typed into distinct objects before state changes.</li><li>User sees transcript, extracted objects, confidence, and proposed impact.</li><li>Low confidence produces one clarifying question; nothing silently guesses.</li></ul></article>
+          <article class="story" data-tags="p0 leadership"><div class="story-top"><span class="persona">Congress lead</span><span class="status p0">P0</span></div><h3>Review only consequential changes</h3><p class="story-statement">As a congress lead, I want routine safe changes dispatched automatically and only meaningful exceptions escalated so the system does not create another approval queue.</p><ul class="acceptance"><li>Approved-objective + approved-evidence changes may auto-dispatch.</li><li>New content, adjacent evidence, restricted KOLs, or material cost escalate.</li><li>Approval, edit, or rejection is recorded in the decision trace.</li></ul></article>
+          <article class="story" data-tags="p0 leadership field"><div class="story-top"><span class="persona">Congress lead + MSL</span><span class="status p0">P0</span></div><h3>Make human correction stick</h3><p class="story-statement">As a lead, I want my rejection reason to become an explicit constraint so the compiler learns institutional judgment and does not repeat the same bad recommendation.</p><ul class="acceptance"><li>Rejection requires a short reason and optional evidence.</li><li>Constraint is visible, attributable, and reversible.</li><li>Recompile excludes the rejected assignment and names the next-best feasible plan.</li></ul></article>
+          <article class="story" data-tags="p0 field content"><div class="story-top"><span class="persona">MSL + medical reviewer</span><span class="status p0">P0</span></div><h3>Preserve product-specific evidence boundaries</h3><p class="story-statement">As a field or medical user, I need the system to distinguish supported, adjacent, and missing evidence so it never turns a scientifically related source into an approved claim.</p><ul class="acceptance"><li>Rybrevant and Vectibix can return different answers to the same question.</li><li>Cross-product evidence is labeled “assess, not cite.”</li><li>A true gap opens a reviewed task rather than generated clinical prose.</li></ul></article>
+          <article class="story" data-tags="p1 content"><div class="story-top"><span class="persona">Scientific communications</span><span class="status p1">P1</span></div><h3>Receive a demand-backed content brief</h3><p class="story-statement">As a content owner, I want repeated unmet evidence demand bundled with objectives, source context, affected experts, and field language so the next asset is based on observed need.</p><ul class="acceptance"><li>Gap aggregates without exposing unnecessary personal data.</li><li>Brief includes demand count, objective impact, and source provenance.</li><li>Payload is exportable and exposed through <code>list_content_gaps</code>.</li></ul></article>
+          <article class="story" data-tags="p1 leadership"><div class="story-top"><span class="persona">Medical governance</span><span class="status p1">P1</span></div><h3>Audit why the plan changed</h3><p class="story-statement">As a governance reviewer, I want every recommendation to show its source, constraint, alternative, threshold, and approver so I can inspect the reasoning without trusting a black box.</p><ul class="acceptance"><li>Language reasoning and deterministic constraint checks are separate.</li><li>Every state change records old state, proposed state, and cause.</li><li>Coverage and evidence capture are leading indicators, not claimed outcomes.</li></ul></article>
+        </div>
+      </section>
+
+      <section class="section" id="journey">
+        <div class="section-head">
+          <div><span class="section-number">04 / Core journey</span><h2>A closed circuit the judge can watch.</h2></div>
+          <p class="section-intro">The product is not any individual screen. It is the state transition across all seven beats.</p>
+        </div>
+        <div class="journey" aria-label="End-to-end product journey">
+          <article class="journey-step"><b>01 · INTENT</b><h3>Set objective</h3><p>Leadership defines audience, required evidence, team, constraints, and escalation policy.</p></article>
+          <article class="journey-step"><b>02 · COMPILE</b><h3>Build missions</h3><p>Real schedule + team skills + evidence readiness become feasible assignments.</p></article>
+          <article class="journey-step"><b>03 · SENSE</b><h3>Public signal</h3><p>Bright Data retrieves a current source; Bedrock maps relevance for review.</p></article>
+          <article class="journey-step"><b>04 · DECIDE</b><h3>Replan</h3><p>Hard constraints hold. A scored alternative identifies displaced work.</p></article>
+          <article class="journey-step"><b>05 · ACT</b><h3>Dispatch</h3><p>Field Companion receives the revised mission and governed resource pack.</p></article>
+          <article class="journey-step"><b>06 · REPORT</b><h3>Voice evidence</h3><p>MSL confirms typed completion, insight, request, constraint, and gap objects.</p></article>
+          <article class="journey-step"><b>07 · LEARN</b><h3>Update twin</h3><p>Coverage moves, content demand opens, and the next mission is recomputed.</p></article>
+        </div>
+      </section>
+
+      <section class="section" id="architecture">
+        <div class="section-head">
+          <div><span class="section-number">05 / Architecture</span><h2>MCP is the bus. The mission graph is the product.</h2></div>
+          <p class="section-intro">AWS governs the tool plane and runs language reasoning. Deterministic application logic owns feasibility and state mutation.</p>
+        </div>
+        <div class="architecture-shell" role="img" aria-label="Architecture diagram showing public and field sensors flowing through AWS AgentCore Gateway and Bedrock into deterministic mission services, a shared mission graph, and two user views.">
+          <div class="architecture">
+            <div class="arch-row">
+              <div class="arch-label">Signal sources</div>
+              <div class="arch-track">
+                <article class="arch-node source span-3"><span class="tag">Public</span><h4>Bright Data MCP</h4><p>Congress changes, competitive evidence, KOL context, publications, disclosures.</p></article>
+                <article class="arch-node source span-3"><span class="tag">Field</span><h4>Voice capture</h4><p>Mission completion, scientific insight, HCP request, constraint, schedule deviation.</p></article>
+                <article class="arch-node source span-3"><span class="tag">Programme</span><h4>ESMO dataset</h4><p>6,804 items, times, locations, 54,225 person-role records.</p></article>
+                <article class="arch-node source span-3 no-arrow"><span class="tag">Governed</span><h4>Convoke MCP</h4><p>Approved evidence and provenance. Exact tools remain gated by login.</p></article>
+              </div>
+            </div>
+            <div class="arch-row">
+              <div class="arch-label">AWS control plane</div>
+              <div class="arch-track">
+                <article class="arch-node govern span-4"><span class="tag">Gateway</span><h4>Bedrock AgentCore Gateway</h4><p>Identity, credential exchange, MCP discovery, governed tool invocation.</p></article>
+                <article class="arch-node govern span-4"><span class="tag">Language</span><h4>Amazon Bedrock</h4><p>Objective decomposition, voice extraction, relevance mapping, explanation.</p></article>
+                <article class="arch-node govern span-4 no-arrow"><span class="tag">Tools</span><h4>Lambda / MCP functions</h4><p>Typed boundaries for coverage, signals, constraints, gaps, and decisions.</p></article>
+              </div>
+            </div>
+            <div class="arch-row">
+              <div class="arch-label">Decision services</div>
+              <div class="arch-track">
+                <article class="arch-node span-3"><span class="tag">Adapt</span><h4>KOL evidence adapter</h4><p>KOL-Copilot patterns: citations, relevance, compliance metadata.</p></article>
+                <article class="arch-node span-3"><span class="tag">Compile</span><h4>Objective compiler</h4><p>Leadership language → targets + required evidence + missions.</p></article>
+                <article class="arch-node span-3"><span class="tag">Validate</span><h4>Constraint solver</h4><p>Time, place, expertise, evidence safety, restricted targets.</p></article>
+                <article class="arch-node span-3 no-arrow"><span class="tag">Govern</span><h4>Threshold policy</h4><p>Auto-dispatch safe changes; escalate meaningful exceptions.</p></article>
+              </div>
+            </div>
+            <div class="arch-row">
+              <div class="arch-label">Shared state</div>
+              <div class="arch-track">
+                <article class="arch-node twin span-12 no-arrow"><span class="tag">PressureTest</span><h4>Mission graph + decision log</h4><p>Objectives · evidence requirements · missions · people · sessions · evidence blocks · signals · constraints · approvals · content gaps. Every mutation is typed, attributable, and reversible.</p></article>
+              </div>
+            </div>
+            <div class="arch-row">
+              <div class="arch-label">Experience + output</div>
+              <div class="arch-track">
+                <article class="arch-node view span-4"><span class="tag">Leadership</span><h4>Command</h4><p>Objectives, coverage, exceptions, approvals, decision trace.</p></article>
+                <article class="arch-node view span-4"><span class="tag">Field</span><h4>Companion</h4><p>My missions, governed resources, voice capture, extraction review.</p></article>
+                <article class="arch-node view span-4 no-arrow"><span class="tag">Extension</span><h4>PressureTest MCP</h4><p><code>get_congress_coverage</code> · <code>report_field_signal</code> · <code>list_content_gaps</code></p></article>
+              </div>
+            </div>
+          </div>
+          <div class="legend"><span>Public sources inform decisions</span><span>Governed sources support field resources</span><span>Bedrock handles language</span><span>Deterministic services mutate state</span></div>
+          <p class="arch-caption">Fallback rule: direct Bright Data and Convoke MCP clients can replace AgentCore Gateway if AWS access arrives too late. The product loop does not depend on an unverified tool surface.</p>
+        </div>
+      </section>
+
+      <section class="section" id="model">
+        <div class="section-head">
+          <div><span class="section-number">06 / Domain model</span><h2>Typed objects make the twin real.</h2></div>
+          <p class="section-intro">Voice and AI never write arbitrary prose into operational state. They propose typed objects that a user or policy validates.</p>
+        </div>
+        <div class="object-grid">
+          <article class="object-card"><h3>Objective</h3><p>Owner, priority, target audiences, success evidence, cost boundary, approval policy.</p></article>
+          <article class="object-card"><h3>Evidence requirement</h3><p>What must be learned, communicated, or validated for an objective and target.</p></article>
+          <article class="object-card"><h3>Mission</h3><p>Person, action, target, time, place, evidence pack, completion signal.</p></article>
+          <article class="object-card"><h3>Constraint</h3><p>Schedule, location, expertise, evidence safety, restricted KOL, availability.</p></article>
+          <article class="object-card"><h3>Field signal</h3><p>Completion, insight, HCP request, evidence gap, constraint, deviation.</p></article>
+          <article class="object-card"><h3>Decision trace</h3><p>Old state, new signal, alternatives, binding constraint, threshold, human action.</p></article>
+        </div>
+        <div class="signal-schema">
+          <div>
+            <h3>Coverage is computed, not narrated</h3>
+            <p>The atomic unit is <code>(objective, target, required evidence block)</code>. A triple is covered only if a qualified person can reach the target at the right time without overlap and the required evidence state is safe.</p>
+            <p><strong>Some objectives are impossible at any headcount</strong> because the missing input is approved evidence, not a person.</p>
+          </div>
+          <pre aria-label="Example typed field signal">{
+  "mission_id": "mission_790RO_capture",
+  "utterance": "...asked for prophylactic rash data...",
+  "events": [
+    { "type": "mission_completed", "confidence": 0.99 },
+    { "type": "hcp_request", "topic": "rash prophylaxis" },
+    { "type": "evidence_gap", "product": "Vectibix" }
+  ],
+  "proposed_effect": {
+    "coverage_delta": 0.04,
+    "open_content_brief": true,
+    "requires_human": true,
+    "reason": "new content required"
+  }
+}</pre>
+        </div>
+      </section>
+
+      <section class="section" id="rules">
+        <div class="section-head">
+          <div><span class="section-number">07 / Decision policy</span><h2>AI interprets. Rules decide what may happen.</h2></div>
+          <p class="section-intro">The schedule optimizer is a component. The defensible product is the separation between language judgment, hard constraints, scoring, and escalation.</p>
+        </div>
+        <div class="rules-grid">
+          <article class="rule-card hard"><h3>Hard constraints · never traded</h3><ul class="clean-list"><li>No overlapping assignments.</li><li>Role and expertise requirements must be met.</li><li>Unsupported claims never become approved resources.</li><li>Cross-product or indication evidence never transfers.</li><li>Explicit restricted-target constraints hold until changed.</li></ul></article>
+          <article class="rule-card rank"><h3>Ranking · inspectable preference</h3><p><code>objective priority + evidence need + expert relevance + readiness + feasibility − conflict cost − displacement cost</code></p><p>Weights are a demo configuration, not a scientific prediction.</p></article>
+          <article class="rule-card escalate"><h3>Escalate when judgment matters</h3><ul class="clean-list"><li>New content or unsupported evidence is required.</li><li>Evidence is adjacent rather than product-specific.</li><li>A restricted KOL or compliance boundary is involved.</li><li>Cost, staffing, or mission displacement exceeds policy.</li></ul></article>
+          <article class="rule-card trace"><h3>Decision trace · always visible</h3><ul class="clean-list"><li>What new information arrived?</li><li>Which objective and triple changed?</li><li>What alternatives were feasible?</li><li>What work was displaced?</li><li>Who or what authorized the mutation?</li></ul></article>
+        </div>
+      </section>
+
+      <section class="section" id="sponsors">
+        <div class="section-head">
+          <div><span class="section-number">08 / Sponsor boundaries</span><h2>Each integration must do indispensable work.</h2></div>
+          <p class="section-intro">If a platform can be removed without changing the story, it is a logo. This division gives each component a stage-visible proof and an honest fallback.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Component</th><th>Owns</th><th>Does not own</th><th>Visible proof</th><th>Fallback</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Bright Data</strong></td><td>Public signal discovery, page retrieval, KOL context, disclosures.</td><td>Approved company evidence or reasoning.</td><td>Live result with URL and capture time changes priority.</td><td>Cached verified public fixture.</td></tr>
+              <tr><td><strong>KOL-Copilot repo</strong></td><td>Reusable research, citation, compliance, evidence-card, and audio patterns.</td><td>The product concept or mission state.</td><td>Citation-backed expert relevance and fast voice plumbing.</td><td>Use only its schemas/UI patterns.</td></tr>
+              <tr><td><strong>Convoke</strong></td><td>Governed knowledge and source-linked evidence resources.</td><td>Schedules, staffing, replanning, or assumed writeback.</td><td>A field mission carries governed evidence, or displays a true gap.</td><td>Clearly labeled public and illustrative blocks.</td></tr>
+              <tr><td><strong>AWS Bedrock</strong></td><td>Language interpretation and explanation.</td><td>Hard constraints or silent state mutations.</td><td>Voice note becomes typed events with confidence and rationale.</td><td>OpenAI model behind the same typed interface.</td></tr>
+              <tr><td><strong>AgentCore Gateway</strong></td><td>Identity, credentials, MCP discovery, governed invocation.</td><td>Product decision logic.</td><td>One governed surface fronts remote MCP and Lambda tools.</td><td>Direct MCP clients.</td></tr>
+              <tr><td><strong>PressureTest</strong></td><td>Mission graph, coverage, constraints, thresholds, replans, audit.</td><td>Public web retrieval or approved content generation.</td><td>Voice changes console state and the next field mission.</td><td>None. This is the product.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" id="demo">
+        <div class="section-head">
+          <div><span class="section-number">09 / Demo circuit</span><h2>Four minutes. One unbroken state change.</h2></div>
+          <p class="section-intro">The demo starts with leadership intent and ends with field evidence changing both the plan and the next content brief.</p>
+        </div>
+        <div class="demo">
+          <div class="demo-time">0:00</div><article class="demo-beat"><h3>Leadership intent</h3><p>Set the ESMO objective: engage priority experts around EGFR-rash evidence using product-specific governed resources. Show computed coverage, not a generic dashboard.</p></article>
+          <div class="demo-time">0:35</div><article class="demo-beat"><h3>New public signal</h3><p>Bright Data returns a real public KRAS/cetuximab source. Show URL, capture time, and the reviewable mapping that elevates real session 790RO.</p></article>
+          <div class="demo-time">1:05</div><article class="demo-beat"><h3>Plan breaks on a real conflict</h3><p>790RO overlaps the EONS dermatologic-care session across two locations. PressureTest proposes a reroute and names the displaced mission.</p></article>
+          <div class="demo-time">1:35</div><article class="demo-beat"><h3>Human correction sticks</h3><p>The congress lead rejects the first assignee because the target is restricted. The reason becomes a durable constraint; the engine recompiles and never repeats it.</p></article>
+          <div class="demo-time">2:05</div><article class="demo-beat"><h3>Mission reaches the field</h3><p>Field Companion receives the revised task with approved resources and the “adjacent, assess not cite” guardrail.</p></article>
+          <div class="demo-time">2:35</div><article class="demo-beat"><h3>Voice becomes state</h3><p>The MSL reports completion plus a Vectibix prophylaxis request. Extraction separates completion, insight, HCP request, and evidence gap; user confirms.</p></article>
+          <div class="demo-time">3:20</div><article class="demo-beat"><h3>Loop closes</h3><p>Leadership coverage ticks, a content gap opens with demand evidence, poster 2700P becomes the next evidence-capture mission, and <code>list_content_gaps</code> exposes the brief.</p></article>
+          <div class="demo-time">3:50</div><article class="demo-beat"><h3>Close with discipline</h3><p>Coverage and evidence capture are leading indicators. We do not claim completed activity proves behavior change, clinical impact, or revenue ROI.</p></article>
+        </div>
+      </section>
+
+      <section class="section" id="plan">
+        <div class="section-head">
+          <div><span class="section-number">10 / Build sequence</span><h2>Build in dependency order, not screen order.</h2></div>
+          <p class="section-intro">Each phase has a visible exit proof. If a phase fails, the next phase does not hide it with UI polish.</p>
+        </div>
+        <div class="phase-grid">
+          <article class="phase"><div class="phase-id">Gate 0</div><div><h3>Resolve external surfaces</h3><p>Confirm AWS account/credits, model access, AgentCore availability, Convoke login, and demo device setup.</p></div><div><h4>Work</h4><ul><li>Bedrock smoke call</li><li>Convoke <code>tools/list</code></li><li>Bright Data MCP replay</li><li>phone vs two-window decision</li></ul></div><div><h4>Exit proof</h4><p>Every live dependency has a tested fallback.</p></div></article>
+          <article class="phase"><div class="phase-id">Slice 1</div><div><h3>One shared state object</h3><p>Define objectives, requirements, missions, constraints, signals, decisions, and gaps. Seed one real ESMO scenario.</p></div><div><h4>Work</h4><ul><li>Typed domain model</li><li>mission graph store</li><li>fixture provenance</li><li>decision log</li></ul></div><div><h4>Exit proof</h4><p>A scripted signal deterministically changes coverage.</p></div></article>
+          <article class="phase"><div class="phase-id">Slice 2</div><div><h3>Leadership compile and replan</h3><p>Build objective input, schedule view, feasible coverage, conflict explanation, and thresholded replan.</p></div><div><h4>Work</h4><ul><li>hard constraint validator</li><li>inspectable ranking</li><li>approval/rejection</li><li>durable constraint</li></ul></div><div><h4>Exit proof</h4><p>Rejecting an assignee recompiles to a different feasible plan.</p></div></article>
+          <article class="phase"><div class="phase-id">Slice 3</div><div><h3>Field input edge</h3><p>Build Today view, mission resources, audio capture, transcription, typed extraction, confirmation, and low-confidence clarification.</p></div><div><h4>Work</h4><ul><li>responsive field view</li><li>voice pipeline</li><li>extraction preview</li><li>state mutation</li></ul></div><div><h4>Exit proof</h4><p>A real or prerecorded utterance changes the leadership view.</p></div></article>
+          <article class="phase"><div class="phase-id">Slice 4</div><div><h3>Evidence integrations</h3><p>Wire Bright Data and Convoke adapters behind provenance-aware interfaces. Add product-specific evidence states.</p></div><div><h4>Work</h4><ul><li>public signal adapter</li><li>governed evidence adapter</li><li>supported/adjacent/gap</li><li>content brief export</li></ul></div><div><h4>Exit proof</h4><p>Every evidence block declares origin, status, and allowed use.</p></div></article>
+          <article class="phase"><div class="phase-id">Polish</div><div><h3>Stage reliability</h3><p>Freeze the four-minute path, make fallbacks honest, and test at the actual presentation viewport and network assumptions.</p></div><div><h4>Work</h4><ul><li>prerecorded audio fallback</li><li>cached source fallback</li><li>two-window sync</li><li>demo reset</li></ul></div><div><h4>Exit proof</h4><p>Three consecutive end-to-end runs without manual repair.</p></div></article>
+        </div>
+      </section>
+
+      <section class="section" id="scope">
+        <div class="section-head">
+          <div><span class="section-number">11 / Scope contract</span><h2>Protect the loop from feature gravity.</h2></div>
+          <p class="section-intro">The second surface is paid for by ruthless cuts. Nothing enters P0 unless it strengthens the live circuit.</p>
+        </div>
+        <div class="scope-grid">
+          <article class="scope-column must"><h3>Must prove</h3><ul class="clean-list"><li>One objective and real ESMO fixture.</li><li>Computed coverage and one real conflict.</li><li>Thresholded replan + durable rejection.</li><li>Field mission + governed evidence state.</li><li>Voice extraction changes shared state.</li><li>Public signal with provenance.</li></ul></article>
+          <article class="scope-column later"><h3>Only if the loop is stable</h3><ul class="clean-list"><li>Live Convoke authenticated retrieval.</li><li>AgentCore Gateway in the live path.</li><li>Phone + laptop across venue Wi-Fi.</li><li>Multiple KOL enrichment sources.</li><li>Bidirectional Convoke handoff.</li><li>Cost per person-day comparison.</li></ul></article>
+          <article class="scope-column never"><h3>Cut from the hackathon</h3><ul class="clean-list"><li>Native mobile application.</li><li>Authentication and multi-tenancy.</li><li>General KOL ranking product.</li><li>Generated field-facing claims.</li><li>Full CRM, MLR, or staffing suite.</li><li>Multi-congress and broad ROI claims.</li></ul></article>
+        </div>
+      </section>
+
+      <section class="section" id="reality">
+        <div class="section-head">
+          <div><span class="section-number">12 / Trust contract</span><h2>Real, illustrative, and unknown stay visibly separate.</h2></div>
+          <p class="section-intro">A pharma judge will notice invented certainty. This table should be reflected in the UI and the spoken demo.</p>
+        </div>
+        <div class="table-wrap">
+          <table class="reality-table">
+            <thead><tr><th>Element</th><th>Status</th><th>How it is labeled</th></tr></thead>
+            <tbody>
+              <tr><td>ESMO programme, people, times, locations</td><td class="reality-real">Real</td><td>Locally verified export; 6,804 items and 54,225 person-role rows.</td></tr>
+              <tr><td>790RO, 1007RO, poster 2700P, EONS session</td><td class="reality-real">Real</td><td>Programme record and source metadata shown.</td></tr>
+              <tr><td>Rybrevant and Vectibix label contrast</td><td class="reality-real">Real</td><td>Current openFDA source anchors.</td></tr>
+              <tr><td>Bright Data public result</td><td class="reality-real">Real</td><td>URL, title, capture time, snippet; mapping is separately reviewed.</td></tr>
+              <tr><td>Convoke MCP transport and OAuth</td><td class="reality-mixed">Verified transport; tools unknown</td><td>Never claim catalogue, citations, or writeback until login.</td></tr>
+              <tr><td>Leadership objective and team roster</td><td class="reality-demo">Illustrative</td><td>“Demo organization” in the UI.</td></tr>
+              <tr><td>Field voice note and HCP request</td><td class="reality-demo">Illustrative event</td><td>Real audio through the real extraction pipeline.</td></tr>
+              <tr><td>Coverage, constraints, replan</td><td class="reality-real">Real application logic</td><td>Deterministic calculation over verified and illustrative inputs.</td></tr>
+              <tr><td>Approved internal content blocks</td><td class="reality-mixed">Illustrative unless Convoke supplies</td><td>Origin badge on every block.</td></tr>
+              <tr><td>Behavior change, clinical impact, revenue ROI</td><td class="reality-demo">Not claimed</td><td>Coverage and evidence capture described only as leading indicators.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" id="review">
+        <div class="section-head">
+          <div><span class="section-number">13 / Review gates</span><h2>Decisions to make before coding.</h2></div>
+          <p class="section-intro">Selections are saved only in this browser. They are a review aid, not project state.</p>
+        </div>
+        <div class="review-grid">
+          <article class="review-item" data-review="thesis"><div><h3>Product thesis</h3><p>PressureTest is a congress mission compiler, not a dashboard, content generator, or KOL ranking tool.</p></div><div class="review-options"><button class="review-button" data-value="approve">Approve</button><button class="review-button" data-value="revisit">Revisit</button></div></article>
+          <article class="review-item" data-review="views"><div><h3>Experience model</h3><p>Leadership Command and Field Companion are responsive views over one shared state object.</p></div><div class="review-options"><button class="review-button" data-value="approve">Approve</button><button class="review-button" data-value="revisit">Revisit</button></div></article>
+          <article class="review-item" data-review="voice"><div><h3>Voice boundary</h3><p>Voice is field-to-twin reporting with extraction review, not a conversational assistant.</p></div><div class="review-options"><button class="review-button" data-value="approve">Approve</button><button class="review-button" data-value="revisit">Revisit</button></div></article>
+          <article class="review-item" data-review="approval"><div><h3>Approval policy</h3><p>Safe in-policy changes auto-dispatch. Content gaps, adjacent evidence, restricted KOLs, and material cost escalate.</p></div><div class="review-options"><button class="review-button" data-value="approve">Approve</button><button class="review-button" data-value="revisit">Revisit</button></div></article>
+          <article class="review-item" data-review="architecture"><div><h3>Architecture</h3><p>Bright Data and voice are sensors; Convoke is governed evidence; AWS is the reasoning/tool plane; PressureTest owns the twin.</p></div><div class="review-options"><button class="review-button" data-value="approve">Approve</button><button class="review-button" data-value="revisit">Revisit</button></div></article>
+          <article class="review-item" data-review="scope"><div><h3>Hackathon scope</h3><p>One ESMO scenario, one complete circuit, no auth, native mobile, broad KOL product, or generated clinical claims.</p></div><div class="review-options"><button class="review-button" data-value="approve">Approve</button><button class="review-button" data-value="revisit">Revisit</button></div></article>
+        </div>
+        <div class="review-summary" aria-live="polite"><strong id="approved-count">0 approved</strong> · <span id="revisit-count">0 to revisit</span> · <span id="open-count">6 open</span></div>
+      </section>
+
+      <section class="section footnotes" id="sources">
+        <span class="section-number">Sources / planning evidence</span>
+        <p><a href="PLAN_MISSION_COMPILER.md">Mission Compiler plan</a> · <a href="DEMO_FIXTURE.md">verified ESMO and label fixture</a> · <a href="CONVOKE_MCP.md">Convoke MCP findings</a> · <a href="BRIGHTDATA_MCP.md">Bright Data MCP findings</a> · <a href="https://github.com/itsajchan/KOL-Copilot">organizer KOL-Copilot repository</a> · <a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway.html">AWS AgentCore Gateway</a></p>
+      </section>
+
+      <footer class="footer"><strong>Review outcome:</strong> green-light the vertical slice only after the product thesis, two-view loop, approval policy, sponsor boundaries, scope contract, and demo environment are accepted.</footer>
+    </main>
+  </div>
+
+  <script>
+    const viewTabs = document.querySelectorAll('.view-tab');
+    viewTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        viewTabs.forEach((item) => item.setAttribute('aria-selected', String(item === tab)));
+        document.querySelectorAll('.view-panel').forEach((panel) => {
+          panel.hidden = panel.id !== tab.getAttribute('aria-controls');
+        });
+      });
+    });
+
+    const filterButtons = document.querySelectorAll('.filter-button');
+    const stories = document.querySelectorAll('.story');
+    filterButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        filterButtons.forEach((item) => item.classList.toggle('active', item === button));
+        const filter = button.dataset.filter;
+        stories.forEach((story) => {
+          story.hidden = filter !== 'all' && !story.dataset.tags.split(' ').includes(filter);
+        });
+      });
+    });
+
+    const reviewKey = 'pressuretest-review-v1';
+    const reviewState = JSON.parse(localStorage.getItem(reviewKey) || '{}');
+
+    function updateReviewSummary() {
+      const values = Object.values(reviewState);
+      const approved = values.filter((value) => value === 'approve').length;
+      const revisit = values.filter((value) => value === 'revisit').length;
+      const open = document.querySelectorAll('.review-item').length - values.length;
+      document.getElementById('approved-count').textContent = `${approved} approved`;
+      document.getElementById('revisit-count').textContent = `${revisit} to revisit`;
+      document.getElementById('open-count').textContent = `${open} open`;
+    }
+
+    document.querySelectorAll('.review-item').forEach((item) => {
+      const key = item.dataset.review;
+      item.querySelectorAll('.review-button').forEach((button) => {
+        button.classList.toggle('selected', reviewState[key] === button.dataset.value);
+        button.addEventListener('click', () => {
+          reviewState[key] = button.dataset.value;
+          item.querySelectorAll('.review-button').forEach((candidate) => {
+            candidate.classList.toggle('selected', candidate === button);
+          });
+          localStorage.setItem(reviewKey, JSON.stringify(reviewState));
+          updateReviewSummary();
+        });
+      });
+    });
+    updateReviewSummary();
+
+    const navLinks = [...document.querySelectorAll('.side nav a')];
+    const observedSections = navLinks.map((link) => document.querySelector(link.getAttribute('href'))).filter(Boolean);
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (!visible) return;
+      navLinks.forEach((link) => link.classList.toggle('active', link.getAttribute('href') === `#${visible.target.id}`));
+    }, { rootMargin: '-15% 0px -70% 0px', threshold: [0, 0.25, 0.5] });
+    observedSections.forEach((section) => observer.observe(section));
+  </script>
+</body>
+</html>
