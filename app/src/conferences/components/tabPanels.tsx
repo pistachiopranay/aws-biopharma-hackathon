@@ -1,11 +1,15 @@
+import { useState } from "react";
 import { twJoin } from "tailwind-merge";
 import { Pill, StageBar } from "../../shared/components/Chrome";
 import { Icon } from "../../shared/components/Icon";
+import { AgentPanel } from "../agent/AgentPanel";
+import type { ProposedObjective } from "../agent/contract";
 import {
   assignments,
   gaps,
   library,
-  objectives,
+  objectives as seededObjectives,
+  type Objective,
   type TripleStatus,
 } from "../fixture";
 import type { ProgrammeItem } from "../programme";
@@ -47,16 +51,37 @@ function StatusTag({ status }: { status: TripleStatus }) {
 
 /** Objectives — the compiler's source input. */
 export function ObjectivesTab() {
+  const [panelOpen, setPanelOpen] = useState(false);
+  const [accepted, setAccepted] = useState<ProposedObjective[]>([]);
+
+  const objectives = [...seededObjectives, ...accepted.map(fromProposal)];
   const triples = objectives.flatMap((objective) => objective.triples);
   const covered = triples.filter((triple) => triple.status === "covered").length;
 
   return (
-    <>
-      <TabIntro title="Objectives">
-        Leadership objectives are the source this congress compiles from. Each
-        one breaks into triples — objective, target person, required evidence
-        block — and a triple is only coverable if an approved block exists.
-      </TabIntro>
+    <div className="flex flex-1">
+      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="border-hairline flex items-start justify-between gap-6 border-b px-6 py-4">
+        <div className="flex flex-col gap-1">
+          <h2 className="text-sm font-semibold text-neutral-900">Objectives</h2>
+          <p className="max-w-3xl text-sm text-neutral-500">
+            Leadership objectives are the source this congress compiles from.
+            Each one breaks into triples — objective, target person, required
+            evidence block — and a triple is only coverable if an approved block
+            exists.
+          </p>
+        </div>
+        {!panelOpen && (
+          <button
+            type="button"
+            onClick={() => setPanelOpen(true)}
+            className="border-hairline inline-flex shrink-0 items-center gap-2 rounded-md border bg-white px-3 py-2 text-sm font-medium text-neutral-900 hover:bg-neutral-50"
+          >
+            <Icon name="pulse" className="text-brand-600 size-4" />
+            Planning assistant
+          </button>
+        )}
+      </div>
 
       <div className="flex flex-col gap-4 px-6 py-4">
         {objectives.map((objective, index) => (
@@ -112,8 +137,42 @@ export function ObjectivesTab() {
           yet, so nothing here accounts for time-space conflicts.
         </p>
       </div>
-    </>
+      </div>
+
+      {panelOpen && (
+        <AgentPanel
+          onAccept={(proposal) => setAccepted((all) => [...all, proposal])}
+          onClose={() => setPanelOpen(false)}
+        />
+      )}
+    </div>
   );
+}
+
+/**
+ * An assistant proposal becomes a normal objective once a human accepts it.
+ * `evidenceStatus` maps onto the same three states the seeded objectives use,
+ * so an accepted objective is indistinguishable from one Nadia typed herself.
+ */
+function fromProposal(proposal: ProposedObjective, index: number): Objective {
+  return {
+    id: `proposed-${index}`,
+    title: proposal.title,
+    owner: proposal.owner,
+    rationale: proposal.rationale,
+    triples: proposal.triples.map((triple) => ({
+      target: triple.target,
+      targetLocation: triple.targetLocation,
+      evidence: triple.evidence,
+      status:
+        triple.evidenceStatus === "approved block exists"
+          ? "covered"
+          : triple.evidenceStatus === "no approved block"
+            ? "blocked"
+            : "at-risk",
+      note: triple.note,
+    })),
+  };
 }
 
 /** Agenda — the programme export. */
