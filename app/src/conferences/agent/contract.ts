@@ -25,27 +25,47 @@ export interface Citation {
   approved: boolean;
 }
 
-/** A triple the agent proposes. Same shape the Objectives tab already renders. */
-export interface ProposedTriple {
-  target: string;
-  targetLocation: string;
-  evidence: string;
-  /** The agent's read on whether an approved block exists for this triple. */
-  evidenceStatus: "approved block exists" | "no approved block" | "unknown";
-  note: string;
+export interface ProposedMission {
+  type: "attend" | "conversation" | "debrief";
+  title: string;
+  description: string;
+  person?: string;
+  personLocation?: string;
+  session?: string;
+  room?: string;
+  when?: string;
+  questions: string[];
+  evidenceBoundary?: string;
+}
+
+export interface ProposedResource {
+  type: "convoke" | "publication" | "session";
+  title: string;
+  detail: string;
+  href?: string;
 }
 
 export interface ProposedObjective {
   title: string;
   rationale: string;
   owner: string;
-  triples: ProposedTriple[];
+  successCriteria: string[];
+  /** Deterministically compiled from verified programme results. */
+  missions: ProposedMission[];
+  /** Research carried forward from chat into the field plan. */
+  resources: ProposedResource[];
   citations: Citation[];
 }
 
 export type AgentEvent =
   /** Prose from the agent. `citations` may be empty; the UI will say so. */
-  | { type: "message"; text: string; citations: Citation[] }
+  | {
+      type: "message";
+      text: string;
+      citations: Citation[];
+      /** False for conversational UI copy that makes no evidence claim. */
+      evidenceRequired?: boolean;
+    }
   /** A tool the agent actually called. Rendered as a chip, in order. */
   | {
       type: "tool_call";
@@ -54,6 +74,13 @@ export type AgentEvent =
       summary: string;
       /** Result count where the tool returns a list. */
       resultCount?: number;
+      /** Sanitized, bounded call data for the expandable inspector. */
+      details?: {
+        status: "completed" | "failed";
+        request?: unknown;
+        response?: unknown;
+        error?: string;
+      };
     }
   /** A structured objective for the human to accept or dismiss. */
   | { type: "proposal"; objective: ProposedObjective }
@@ -65,6 +92,8 @@ export interface AgentRequest {
   [key: string]: any;
   conferenceId: string;
   question: string;
+  /** Stable for the lifetime of an open assistant panel. */
+  sessionId: string;
 }
 
 export interface AgentResponse {

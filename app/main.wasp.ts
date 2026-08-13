@@ -8,7 +8,7 @@ import { tasksSpec } from "./src/tasks/task.wasp";
 export default app({
   name: "app",
   wasp: { version: "^0.25.0" },
-  title: "app",
+  title: "Field Signal",
   head: ["<link rel='icon' href='/favicon.ico' />"],
   client: {
     rootComponent: App,

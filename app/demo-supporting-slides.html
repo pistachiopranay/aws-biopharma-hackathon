@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FieldSignal — Supporting Slides</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family:
+          Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        --ink: #131e16;
+        --green: #163a2b;
+        --green-mid: #2f6b47;
+        --green-soft: #bfd5c6;
+        --cream: #f6f5ef;
+        --paper: #fcfcfa;
+        --amber: #f5c842;
+        --muted: #6d756f;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: #080b09;
+      }
+
+      body {
+        position: relative;
+      }
+
+      #deck {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 1600px;
+        height: 900px;
+        overflow: hidden;
+        transform: translate(-50%, -50%) scale(var(--deck-scale, 1));
+        transform-origin: center;
+        background: var(--paper);
+        box-shadow: 0 32px 100px rgb(0 0 0 / 35%);
+      }
+
+      .slide {
+        position: absolute;
+        inset: 0;
+        display: none;
+        width: 1600px;
+        height: 900px;
+        padding: 72px 88px 62px;
+      }
+
+      .slide.active {
+        display: flex;
+        animation: enter 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+
+      @keyframes enter {
+        from {
+          opacity: 0;
+          transform: translateY(14px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .eyebrow {
+        margin: 0 0 26px;
+        color: var(--green-mid);
+        font-size: 20px;
+        font-weight: 760;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      .dark .eyebrow {
+        color: var(--green-soft);
+      }
+
+      .product-name {
+        position: absolute;
+        top: 52px;
+        right: 72px;
+        color: var(--green);
+        font-size: 28px;
+        font-weight: 780;
+        letter-spacing: -0.045em;
+      }
+
+      .dark .product-name {
+        color: #ffffff;
+      }
+
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+
+      h1 {
+        max-width: 1320px;
+        color: var(--ink);
+        font-size: 84px;
+        font-weight: 720;
+        letter-spacing: -0.052em;
+        line-height: 0.98;
+      }
+
+      h2 {
+        max-width: 1300px;
+        color: var(--ink);
+        font-size: 72px;
+        font-weight: 720;
+        letter-spacing: -0.045em;
+        line-height: 1.02;
+      }
+
+      .dark h1,
+      .dark h2 {
+        color: #f7f8f4;
+      }
+
+      .accent {
+        color: #b9e0c7;
+      }
+
+      .slide-number {
+        position: absolute;
+        bottom: 42px;
+        left: 88px;
+        color: rgb(255 255 255 / 40%);
+        font-size: 15px;
+        font-weight: 650;
+        letter-spacing: 0.12em;
+      }
+
+      .light-number {
+        color: rgb(19 30 22 / 34%);
+      }
+
+      /* Slide 1 */
+      #slide-1 {
+        flex-direction: column;
+        justify-content: center;
+        background:
+          radial-gradient(circle at 82% 18%, rgb(47 107 71 / 34%), transparent 28%),
+          linear-gradient(138deg, #101a14 0%, #163a2b 58%, #0f291e 100%);
+      }
+
+      #slide-1::after {
+        position: absolute;
+        right: -170px;
+        bottom: -290px;
+        width: 760px;
+        height: 760px;
+        border: 2px solid rgb(191 213 198 / 22%);
+        border-radius: 50%;
+        content: "";
+        box-shadow:
+          0 0 0 90px rgb(191 213 198 / 5%),
+          0 0 0 180px rgb(191 213 198 / 3%);
+      }
+
+      .problem-title {
+        max-width: 1230px;
+      }
+
+      .problem-title .first-line {
+        display: block;
+        color: rgb(247 248 244 / 62%);
+        font-size: 62px;
+        font-weight: 560;
+        letter-spacing: -0.035em;
+        line-height: 1.08;
+      }
+
+      .problem-title .second-line {
+        display: block;
+        margin-top: 18px;
+        color: #ffffff;
+        font-size: 94px;
+        line-height: 0.98;
+      }
+
+      .questions {
+        display: flex;
+        gap: 56px;
+        margin-top: 72px;
+        color: rgb(247 248 244 / 72%);
+        font-size: 22px;
+        line-height: 1.3;
+      }
+
+      .questions span {
+        position: relative;
+        padding-left: 21px;
+      }
+
+      .questions span::before {
+        position: absolute;
+        top: 11px;
+        left: 0;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--amber);
+        content: "";
+      }
+
+      /* Slide 2 */
+      #slide-2 {
+        flex-direction: column;
+        background:
+          linear-gradient(90deg, rgb(22 58 43 / 5%) 1px, transparent 1px),
+          linear-gradient(rgb(22 58 43 / 5%) 1px, transparent 1px),
+          var(--paper);
+        background-size: 48px 48px;
+      }
+
+      .slide-2-title {
+        margin-top: 50px;
+      }
+
+      .slide-2-subtitle {
+        max-width: 1050px;
+        margin-top: 18px;
+        color: var(--muted);
+        font-size: 24px;
+        line-height: 1.42;
+      }
+
+      .investment-grid {
+        display: grid;
+        grid-template-columns: 0.68fr 1.32fr;
+        gap: 90px;
+        align-items: stretch;
+        margin-top: 74px;
+      }
+
+      .metric {
+        align-self: center;
+        padding-left: 34px;
+        border-left: 10px solid var(--amber);
+      }
+
+      .metric-value {
+        display: block;
+        color: var(--green);
+        font-size: 132px;
+        font-weight: 760;
+        letter-spacing: -0.075em;
+        line-height: 0.9;
+      }
+
+      .metric-label {
+        display: block;
+        max-width: 430px;
+        margin-top: 24px;
+        color: #3d4841;
+        font-size: 25px;
+        font-weight: 590;
+        letter-spacing: -0.015em;
+        line-height: 1.34;
+      }
+
+      .metric-source {
+        display: block;
+        margin-top: 22px;
+        color: #7b827d;
+        font-size: 14px;
+        line-height: 1.4;
+      }
+
+      .metric-source a {
+        color: inherit;
+        text-decoration-color: #aeb5b0;
+        text-underline-offset: 3px;
+      }
+
+      .tight-loop {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 23px;
+      }
+
+      .tight-step {
+        display: grid;
+        grid-template-columns: 128px 1fr;
+        gap: 24px;
+        align-items: start;
+        padding-bottom: 21px;
+        border-bottom: 1px solid var(--green-soft);
+      }
+
+      .tight-step:last-child {
+        padding-bottom: 0;
+        border-bottom: 0;
+      }
+
+      .step-label {
+        padding-top: 7px;
+        color: var(--green-mid);
+        font-size: 15px;
+        font-weight: 780;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+      }
+
+      .step-copy strong {
+        display: block;
+        color: var(--green);
+        font-size: 34px;
+        font-weight: 690;
+        letter-spacing: -0.035em;
+        line-height: 1.08;
+      }
+
+      .step-copy small {
+        display: block;
+        margin-top: 8px;
+        color: var(--muted);
+        font-size: 17px;
+        line-height: 1.35;
+      }
+
+      .step-arrow {
+        color: #91aa9a;
+        font-weight: 440;
+      }
+
+      /* Slide 3 */
+      #slide-3 {
+        flex-direction: column;
+        justify-content: center;
+        background:
+          radial-gradient(circle at 12% 85%, rgb(151 187 164 / 20%), transparent 28%),
+          var(--cream);
+      }
+
+      .closing-title {
+        max-width: 1200px;
+        font-size: 82px;
+      }
+
+      .closing-line {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 38px;
+        align-items: start;
+        margin-top: 68px;
+      }
+
+      .closing-line .rule {
+        width: 10px;
+        height: 190px;
+        border-radius: 99px;
+        background: var(--green);
+      }
+
+      .closing-line p {
+        max-width: 1150px;
+        color: #39473e;
+        font-size: 35px;
+        letter-spacing: -0.025em;
+        line-height: 1.43;
+      }
+
+      .closing-line strong {
+        color: var(--green);
+      }
+
+      .footer {
+        position: absolute;
+        right: 88px;
+        bottom: 46px;
+        color: #6f7872;
+        font-size: 17px;
+        font-weight: 620;
+        letter-spacing: 0.06em;
+      }
+
+      .nav {
+        position: fixed;
+        z-index: 10;
+        right: 18px;
+        bottom: 16px;
+        display: flex;
+        gap: 8px;
+        opacity: 0.55;
+        transition: opacity 160ms ease;
+      }
+
+      .nav:hover,
+      .nav:focus-within {
+        opacity: 1;
+      }
+
+      .nav button {
+        width: 10px;
+        height: 10px;
+        padding: 0;
+        border: 1px solid rgb(255 255 255 / 50%);
+        border-radius: 50%;
+        background: transparent;
+        cursor: pointer;
+      }
+
+      .nav button.active {
+        background: #fff;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .slide.active {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="deck" aria-live="polite">
+      <section class="slide dark active" id="slide-1" aria-label="Slide 1 of 3">
+        <span class="product-name">FieldSignal</span>
+        <p class="eyebrow">The problem</p>
+        <h1 class="problem-title">
+          <span class="first-line">Medical affairs doesn’t have a content problem.</span>
+          <span class="second-line">It has a feedback-loop problem.</span>
+        </h1>
+        <div class="questions" aria-label="Three unanswered questions">
+          <span>What are physicians asking?</span>
+          <span>What isn’t landing?</span>
+          <span>What should the field team do next?</span>
+        </div>
+        <span class="slide-number">01 / 03</span>
+      </section>
+
+      <section class="slide" id="slide-2" aria-label="Slide 2 of 3">
+        <span class="product-name">FieldSignal</span>
+        <div class="slide-2-title">
+          <p class="eyebrow">Why it matters</p>
+          <h2>A major investment needs a measurable feedback loop.</h2>
+          <p class="slide-2-subtitle">
+            Conferences bring the evidence, the field team, and the medical community together.
+          </p>
+        </div>
+
+        <div class="investment-grid">
+          <div class="metric">
+            <strong class="metric-value">1–3%</strong>
+            <span class="metric-label">of annual sales can go to medical education events.</span>
+            <span class="metric-source">
+              Industry estimate ·
+              <a href="https://www.veeva.com/wp-content/uploads/2023/11/Veeva-How-Technology-Can-Help-Increase-the-Value-and-Cost-Effectiveness-of-Biopharma-Events.pdf" target="_blank" rel="noreferrer">Veeva, 2026</a>
+            </span>
+          </div>
+
+          <div class="tight-loop" aria-label="FieldSignal feedback loop">
+            <div class="tight-step">
+              <span class="step-label">Plan</span>
+              <span class="step-copy">
+                <strong>Evidence <span class="step-arrow">→</span> objective</strong>
+                <small>Define what the field needs to learn and how success will be measured.</small>
+              </span>
+            </div>
+            <div class="tight-step">
+              <span class="step-label">Execute</span>
+              <span class="step-copy">
+                <strong>Missions <span class="step-arrow">→</span> conversations</strong>
+                <small>Assign the right sessions, experts, and questions to each MSL.</small>
+              </span>
+            </div>
+            <div class="tight-step">
+              <span class="step-label">Learn</span>
+              <span class="step-copy">
+                <strong>Feedback <span class="step-arrow">→</span> content gaps</strong>
+                <small>Capture what physicians understood, asked, and still need.</small>
+              </span>
+            </div>
+          </div>
+        </div>
+        <span class="slide-number light-number">02 / 03</span>
+      </section>
+
+      <section class="slide" id="slide-3" aria-label="Slide 3 of 3">
+        <span class="product-name">FieldSignal</span>
+        <p class="eyebrow">The outcome</p>
+        <h2 class="closing-title">FieldSignal turns every congress into a learning system.</h2>
+        <div class="closing-line">
+          <span class="rule" aria-hidden="true"></span>
+          <p>
+            Know <strong>what the field needs to learn</strong>, who should act,
+            whether the objective is being met, and
+            <strong>what scientific content should be created next.</strong>
+          </p>
+        </div>
+        <p class="footer">THE MEDICAL AFFAIRS FEEDBACK LOOP</p>
+        <span class="slide-number light-number">03 / 03</span>
+      </section>
+    </main>
+
+    <nav class="nav" aria-label="Slide navigation">
+      <button class="active" type="button" aria-label="Show slide 1"></button>
+      <button type="button" aria-label="Show slide 2"></button>
+      <button type="button" aria-label="Show slide 3"></button>
+    </nav>
+
+    <script>
+      const slides = [...document.querySelectorAll(".slide")];
+      const dots = [...document.querySelectorAll(".nav button")];
+      let current = Math.min(Math.max(Number(location.hash.slice(1)) - 1 || 0, 0), slides.length - 1);
+
+      function scaleDeck() {
+        const scale = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+        document.documentElement.style.setProperty("--deck-scale", scale);
+      }
+
+      function show(index) {
+        current = Math.min(Math.max(index, 0), slides.length - 1);
+        slides.forEach((slide, i) => slide.classList.toggle("active", i === current));
+        dots.forEach((dot, i) => dot.classList.toggle("active", i === current));
+        history.replaceState(null, "", `#${current + 1}`);
+      }
+
+      dots.forEach((dot, index) => dot.addEventListener("click", () => show(index)));
+      document.addEventListener("keydown", (event) => {
+        if (["ArrowRight", "PageDown", " "].includes(event.key)) {
+          event.preventDefault();
+          show(current + 1);
+        }
+        if (["ArrowLeft", "PageUp"].includes(event.key)) {
+          event.preventDefault();
+          show(current - 1);
+        }
+        if (event.key === "Home") show(0);
+        if (event.key === "End") show(slides.length - 1);
+      });
+      window.addEventListener("resize", scaleDeck);
+      scaleDeck();
+      show(current);
+    </script>
+  </body>
+</html>

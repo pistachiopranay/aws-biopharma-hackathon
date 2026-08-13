@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router";
 import { getConference, useQuery } from "wasp/client/operations";
 import { Link } from "wasp/client/router";
-import { StageBar, ToolbarButton } from "../shared/components/Chrome";
+import { StageBar } from "../shared/components/Chrome";
 import { Icon } from "../shared/components/Icon";
+import type { ProposedObjective } from "./agent/contract";
 import { TabBar } from "./components/TabBar";
+import { MslView } from "./components/MslView";
 import {
   AgendaTab,
   DebriefTab,
@@ -16,6 +18,7 @@ import {
 import { programme } from "./programme";
 import { STAGES, stageIndex } from "./stages";
 import { TABS, type TabId } from "./tabs";
+import { loadObjectives, objectivesStorageKey } from "./demoStorage";
 
 /** `#gaps` deep-links straight to a tab, so a demo beat is one URL away. */
 function tabFromHash(): TabId {
@@ -27,11 +30,27 @@ function tabFromHash(): TabId {
 export const ConferencePage = () => {
   const { conferenceId } = useParams<{ conferenceId: string }>();
   const [tab, setTab] = useState<TabId>(tabFromHash);
+  const resolvedConferenceId = conferenceId || "esmo-2026";
+  const [objectives, setObjectives] = useState<ProposedObjective[]>(() =>
+    loadObjectives(resolvedConferenceId),
+  );
+  const [physicianRequest, setPhysicianRequest] = useState<{
+    id: string;
+    name: string;
+    context: string;
+  }>();
   const {
     data: conference,
     isLoading,
     error,
   } = useQuery(getConference, { id: conferenceId! });
+
+  useEffect(() => {
+    window.localStorage.setItem(
+      objectivesStorageKey(resolvedConferenceId),
+      JSON.stringify(objectives),
+    );
+  }, [objectives, resolvedConferenceId]);
 
   if (isLoading) {
     return <p className="px-6 py-8 text-sm text-neutral-500">Loading…</p>;
@@ -48,9 +67,17 @@ export const ConferencePage = () => {
   // Only ESMO 2026 has a programme export behind it today; everything else
   // gets an honest empty state rather than borrowed rows.
   const items = conference.name.includes("ESMO Congress 2026") ? programme : [];
+  const selectTab = (next: TabId) => {
+    window.location.hash = next;
+    setTab(next);
+  };
+  const researchPhysician = (name: string, context: string) => {
+    setPhysicianRequest({ id: crypto.randomUUID(), name, context });
+    selectTab("msl");
+  };
 
   return (
-    <div className="flex w-full flex-col">
+    <div className="flex h-[calc(100dvh-3.5rem)] min-h-0 w-full flex-col overflow-hidden">
       <div className="border-hairline bg-surface flex items-center justify-between border-b px-6 py-3">
         <div className="flex items-center gap-3">
           <Link
@@ -76,33 +103,56 @@ export const ConferencePage = () => {
             total={STAGES.length}
             label={conference.stage}
           />
-          <div className="flex items-center gap-1">
-            <ToolbarButton icon="workflow">Workflows</ToolbarButton>
-            <button
-              type="button"
-              className="bg-brand-900 hover:bg-brand-800 ml-2 inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold text-white"
-            >
-              <Icon name="plug" className="size-4" />
-              Connect with MCP
-            </button>
-          </div>
         </div>
       </div>
 
-      <TabBar
-        active={tab}
-        onSelect={(next) => {
-          window.location.hash = next;
-          setTab(next);
-        }}
-      />
+      <TabBar active={tab} onSelect={selectTab} />
 
-      {tab === "objectives" && <ObjectivesTab />}
-      {tab === "agenda" && <AgendaTab items={items} />}
-      {tab === "plan" && <PlanTab />}
-      {tab === "library" && <LibraryTab />}
-      {tab === "gaps" && <GapsTab />}
-      {tab === "debrief" && <DebriefTab dates={conference.dates} />}
+      <div
+        className={
+          tab === "objectives"
+            ? "min-h-0 flex-1 overflow-hidden"
+            : "min-h-0 flex-1 overflow-auto"
+        }
+      >
+        {tab === "objectives" && (
+          <ObjectivesTab
+            objectives={objectives}
+            onAccept={(objective) =>
+              setObjectives((current) => [...current, objective])
+            }
+            onBuildPlan={() => selectTab("plan")}
+          />
+        )}
+        {tab === "agenda" && (
+          <AgendaTab items={items} onResearchPhysician={researchPhysician} />
+        )}
+        {tab === "plan" && (
+          <PlanTab
+            conferenceId={resolvedConferenceId}
+            objectives={objectives}
+            onCreateObjective={() => selectTab("objectives")}
+            onOpenAgenda={() => selectTab("agenda")}
+            onResearchPhysician={researchPhysician}
+          />
+        )}
+        {tab === "msl" && (
+          <MslView
+            conferenceId={resolvedConferenceId}
+            objectives={objectives}
+            onOpenPlan={() => selectTab("plan")}
+            physicianRequest={physicianRequest}
+          />
+        )}
+        {tab === "library" && <LibraryTab />}
+        {tab === "gaps" && <GapsTab />}
+        {tab === "debrief" && (
+          <DebriefTab
+            conferenceId={resolvedConferenceId}
+            dates={conference.dates}
+          />
+        )}
+      </div>
     </div>
   );
 };
